@@ -342,7 +342,7 @@ function notePin(){let n=db.notes.find(x=>x.id===jn);n.pin=!n.pin;persist();rend
 function noteDel(){if(confirm('Delete this note?')){db.notes=db.notes.filter(x=>x.id!==jn);jn=null;persist();render('journal')}}
 function noteAdd(t){let n=db.notes.find(x=>x.id===jn),b=document.querySelector('.nbody');n.body=(n.body||'')+(n.body&&!n.body.endsWith('\n')?'\n':'')+t;b.value=n.body;noteEdit('body',n.body);b.focus()}
 function nbAdd(){let x=(prompt('Name your new notebook')||'').trim();if(x&&!NB().includes(x)){NB().push(x);jf=x;persist();render('journal')}}
-async function nAI(k){let n=db.notes.find(x=>x.id===jn),S='You are a careful writing and reflection assistant. Be concise and kind.',p;if(k==='ask'){let q=$('#nq').value.trim();if(!q)return;let src=db.notes.filter(x=>jf==='All'||x.category===jf).map(x=>'## '+(x.title||'Untitled')+' ('+x.date+')\n'+x.body).join('\n\n').slice(0,14000);p='Answer using ONLY these notes, naming the note titles you used. If the notes do not say, say so.\n\nNOTES:\n'+src+'\n\nQUESTION: '+q}else if(!n||!n.body){msg('Write something first.');return}else p=({sum:'Summarize this note in 3 short bullet points.',act:'List the key points and any action items.',imp:'Rewrite this note clearly, keeping my meaning and voice.'}[k])+'\n\n'+n.body;nOut=await aiInto('#nai',p,S);if(k==='imp'&&n)$('#nai').insertAdjacentHTML('beforeend','<br><button class="line" onclick="noteAdd(nOut)">Add to my note</button>')}
+async function nAI(k){let n=db.notes.find(x=>x.id===jn),S='You are a careful writing and reflection assistant. Be concise and kind.',p;if(k==='ask'){let q=$('#nq').value.trim();if(!q)return;let src=db.notes.filter(x=>(jf==='All'||x.category===jf)&&(!x.lock||x.id===jn)).map(x=>'## '+(x.title||'Untitled')+' ('+x.date+')\n'+x.body).join('\n\n').slice(0,14000);p='Answer using ONLY these notes, naming the note titles you used. If the notes do not say, say so.\n\nNOTES:\n'+src+'\n\nQUESTION: '+q}else if(!n||!n.body){msg('Write something first.');return}else p=({sum:'Summarize this note in 3 short bullet points.',act:'List the key points and any action items.',imp:'Rewrite this note clearly, keeping my meaning and voice.'}[k])+'\n\n'+n.body;nOut=await aiInto('#nai',p,S);if(k==='imp'&&n)$('#nai').insertAdjacentHTML('beforeend','<br><button class="line" onclick="noteAdd(nOut)">Add to my note</button>')}
 /* ---- Finance ---- */
 const FT=['Income','Expense','Savings','Debt payment'],FC={Income:['Salary','Business','Freelance','Gift','Other income'],Expense:['Food','Transport','Rent','Airtime & data','Utilities','Health','Education','Church & giving','Shopping','Entertainment','Family','Other'],Savings:['Emergency fund','Investment'],'Debt payment':['Loan repayment','Credit / Fuliza']},FA=['M-Pesa','Cash','Bank','Card'];
 let fm=today().slice(0,7),fq='',fed=null;
@@ -1559,25 +1559,45 @@ const newsKey=()=>{const n=ncfg();return today()+'|'+n.topics.join(',')+'|'+n.re
 const readNews=()=>{try{return JSON.parse(localStorage.getItem('thrive_news')||'null')}catch{return null}};
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
 function gnLinks(){const n=ncfg();return `<p class="muted small">Open in Google News: ${n.topics.map(t=>`<a href="https://news.google.com/search?q=${encodeURIComponent(t+(n.region?' '+n.region:''))}" target="_blank" rel="noopener">${X(t)}</a>`).join(' · ')}</p>`}
+const tv18Ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';return new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+function tv18NewsList(c){return `<ol class="tv18-news">${c.items.map(i=>`<li><a href="${X(safeUrl(i.u))}" target="_blank" rel="noopener noreferrer">${X(i.t)}</a><small>${i.top?'<span class="tv18-hot">Top story</span>':''}<span>${X(i.s||'')}${i.s&&i.at?' · ':''}${i.at?tv18Ago(i.at):''}</span></small></li>`).join('')}</ol><p class="muted small">Most-read stories first, then the newest · checked ${tv18Ago(c.ts)}</p><div class="row"><button class="line" onclick="v102.news(true)">↻ Refresh headlines</button>${aiOn()?'<button class="line" onclick="v102.summarizeNews()">✦ Summarize with AI</button>':''}</div>`}
 function newsHtml(msg){const n=ncfg(),c=readNews(),head=`<p class="muted small">${X(n.topics.join(' · '))}${n.region?' · '+X(n.region):''} · <a href="#" onclick="go('settings');return false">Change topics</a></p>`;
  if(msg)return head+`<p class="muted">${X(msg)}</p><div class="row"><button class="line" onclick="v102.news(true)">↻ Refresh headlines</button><button class="line" onclick="go('settings')">News settings</button></div>`+gnLinks();
- if(c&&c.key===newsKey()){const items=String(c.text||'').split('\n').map(l=>l.replace(/^[\s\-•*\d.)]+/,'').trim()).filter(l=>l.length>10);return head+`<ul class="news">${items.map(i=>`<li>${X(i)}</li>`).join('')}</ul><p class="muted small">${c.provider==='ai'?'AI summary based on current RSS headlines':'Latest Google News RSS headlines'} · ${new Date(c.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}. Sources: ${(c.sources||[]).slice(0,5).map(s=>`<a href="${X(safeUrl(s.u))}" target="_blank" rel="noopener noreferrer">${X(s.t)}</a>`).join(' · ')}</p><div class="row"><button class="line" onclick="v102.news(true)">↻ Refresh headlines</button>${aiOn()?'<button class="line" onclick="v102.summarizeNews()">✦ Summarize with AI</button>':''}</div>`}
+ if(c&&c.key===newsKey()&&c.provider!=='ai'&&Array.isArray(c.items)&&c.items.length)return head+tv18NewsList(c);if(c&&c.key===newsKey()){const items=String(c.text||'').split('\n').map(l=>l.replace(/^[\s\-•*\d.)]+/,'').trim()).filter(l=>l.length>10);return head+`<ul class="news">${items.map(i=>`<li>${X(i)}</li>`).join('')}</ul><p class="muted small">${c.provider==='ai'?'AI summary based on current RSS headlines':'Latest Google News RSS headlines'} · ${new Date(c.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}. Sources: ${(c.sources||[]).slice(0,5).map(s=>`<a href="${X(safeUrl(s.u))}" target="_blank" rel="noopener noreferrer">${X(s.t)}</a>`).join(' · ')}</p><div class="row"><button class="line" onclick="v102.news(true)">↻ Refresh headlines</button>${aiOn()?'<button class="line" onclick="v102.summarizeNews()">✦ Summarize with AI</button>':''}</div>`}
  return head+`<p class="muted">Thrive loads current headlines from Google News RSS. AI summaries are optional.</p><div class="row"><button onclick="v102.news(true)">📰 Get latest headlines</button><button class="line" onclick="go('settings')">News settings</button></div>`+gnLinks()}
 function paintNews(msg){const el=$('#newsbox');if(el)el.innerHTML=newsHtml(msg)}
-async function fetchRssNews(){const n=ncfg(),q=n.topics.join(' OR ')+(n.region?' '+n.region:'')+' when:2d',feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=en-KE&gl=KE&ceid=KE:en',url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed);const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);try{const r=await fetch(url,{signal:controller.signal,cache:'no-store'});if(!r.ok)throw Error('RSS service returned HTTP '+r.status);const j=await r.json();if(j.status!=='ok'||!Array.isArray(j.items))throw Error(j.message||'No headlines returned');const now=Date.now(),fresh=j.items.filter(i=>{const t=Date.parse(i.pubDate||'');return !Number.isFinite(t)||now-t<72*60*60*1000}).slice(0,n.count);if(!fresh.length)throw Error('No recent headlines found for these topics.');const sources=fresh.map(i=>({u:safeUrl(i.link),t:(i.title||'News source').split(' - ').slice(-1)[0]}));const text=fresh.map(i=>'- '+String(i.title||'Untitled story').replace(/\s+/g,' ').trim()).join('\n');const data={key:newsKey(),ts:Date.now(),text,sources,provider:'rss'};try{localStorage.setItem('thrive_news',JSON.stringify(data))}catch{}return{data,items:fresh}}finally{clearTimeout(timer)}}
+async function fetchRssNews(){const n=ncfg(),ed='hl=en-KE&gl=KE&ceid=KE:en',reg=String(n.region||'').trim(),SEC={'Top stories':'','World':'WORLD','Kenya':'NATION','Business':'BUSINESS','Technology':'TECHNOLOGY','Sports':'SPORTS','Health':'HEALTH','Science':'SCIENCE'},feeds=[],extra=[];
+ (n.topics.length?n.topics:['Top stories']).forEach(t=>{if(Object.prototype.hasOwnProperty.call(SEC,t)){const s=SEC[t];feeds.push({u:s?'https://news.google.com/rss/headlines/section/topic/'+s+'?'+ed:'https://news.google.com/rss?'+ed,cur:true})}else extra.push(t)});
+ if(reg&&!/^kenya$/i.test(reg))extra.push(reg);
+ if(extra.length)feeds.push({u:'https://news.google.com/rss/search?q='+encodeURIComponent(extra.map(x=>/\s/.test(x)?'"'+x+'"':x).join(' OR ')+' when:1d')+'&'+ed,cur:false});
+ const list=feeds.slice(0,5),slot=Math.floor(Date.now()/(15*60*1000));
+ const get=async(f,bust)=>{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);try{const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(f.u+(bust?'&tv='+slot:'')),{signal:ctl.signal,cache:'no-store'});if(!r.ok)throw Error('RSS service returned HTTP '+r.status);const j=await r.json();if(j.status!=='ok'||!Array.isArray(j.items))throw Error(j.message||'No headlines returned');return j.items}finally{clearTimeout(tm)}};
+ const run=async bust=>(await Promise.allSettled(list.map(f=>get(f,bust)))).map((r,i)=>({f:list[i],items:r.status==='fulfilled'?r.value:[]}));
+ let res=await run(true);if(!res.some(x=>x.items.length))res=await run(false);
+ const when=s=>{const v=String(s||'').trim();if(!v)return NaN;return Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(v)?v.replace(' ','T')+'Z':v)};
+ const now=Date.now(),map=new Map();
+ res.forEach(({f,items})=>items.forEach((i,pos)=>{const raw=String(i.title||'').replace(/\s+/g,' ').trim();if(!raw)return;const cut=raw.lastIndexOf(' - '),t=cut>20?raw.slice(0,cut):raw,s=cut>20?raw.slice(cut+3):String(i.author||'');const key=t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,70);const at=when(i.pubDate),rank=1-pos/Math.max(items.length,1),pop=f.cur?rank:0.4*rank,o=map.get(key);if(o){o.hits++;o.pop=Math.max(o.pop,pop);if(f.cur&&pos<3)o.top=true;return}map.set(key,{t,s,u:safeUrl(i.link),at:Number.isFinite(at)?at:0,pop,hits:1,top:!!f.cur&&pos<3})}));
+ const all=[...map.values()],within=h=>all.filter(x=>!x.at||now-x.at<=h*3600000);
+ let pick=within(24);if(pick.length<n.count)pick=within(48);
+ if(!pick.length)throw Error('No recent headlines found for these topics.');
+ pick.forEach(x=>{const age=x.at?(now-x.at)/3600000:12;x.score=0.55*x.pop+0.45*Math.max(0,1-age/24)+0.15*(x.hits-1);if(x.hits>1)x.top=true});
+ pick.sort((a,b)=>b.score-a.score);
+ const fresh=pick.slice(0,n.count),items=fresh.map(({t,s,u,at,top})=>({t,s,u,at,top}));
+ const sources=items.map(i=>({u:i.u,t:i.s||'News source'})),text=items.map(i=>'- '+i.t).join('\n');
+ const data={key:newsKey(),ts:Date.now(),text,sources,items,provider:'rss'};try{localStorage.setItem('thrive_news',JSON.stringify(data))}catch{}return{data,items:fresh}}
 async function newsFetch(manual){const box=$('#newsbox');if(box)box.innerHTML='<p class="muted">Loading latest headlines…</p>';try{const r=await fetchRssNews();paintNews();return r.data}catch(e){console.warn('RSS news failed',e);if(aiOn()){try{const n=ncfg(),p='Today is '+new Date().toDateString()+'. Using Google Search, list '+n.count+' current news stories for '+n.topics.join(', ')+(n.region?' focused on '+n.region:'')+'. Only recent stories. Give concise headlines and one-sentence summaries.';const r=await newsCall(p);if(r?.text?.trim()&&r.sources?.length){const data={key:newsKey(),ts:Date.now(),text:r.text,sources:r.sources,provider:'ai'};localStorage.setItem('thrive_news',JSON.stringify(data));paintNews();return data}}catch(err){console.warn('AI news fallback failed',err)}}const c=readNews();if(c&&c.key===newsKey()){paintNews();if(manual)msg('Could not refresh. Showing the saved headlines.');return c}paintNews('News could not load right now. Check your internet connection and try again.');return null}}
 async function summarizeNews(){const c=readNews();if(!c||!c.text){msg('Load headlines first.');return}if(!aiOn()){msg('Configure an AI provider in Settings → AI assistant to summarize the headlines.');return}const box=$('#newsbox');if(box)box.insertAdjacentHTML('beforeend','<p id="newsSummaryStatus" class="muted small">Summarizing headlines…</p>');try{const prompt='Summarize these current news headlines in concise, neutral language. Do not invent details beyond the headlines. If a headline is ambiguous, say so. Keep the same order and include no more than one sentence per story.\n\n'+c.text;const k=aiKey();const out=await aiCall([{role:'user',content:prompt}],k,'You are a careful news summarizer. Do not invent facts or present unverified details as certain.');const data={...c,text:String(out||'').trim()||c.text,provider:'ai',ts:Date.now()};localStorage.setItem('thrive_news',JSON.stringify(data));paintNews()}catch(e){const st=$('#newsSummaryStatus');if(st)st.textContent='Headlines are available, but AI summary failed: '+(e.message||'Check AI settings.')}}
-function autoNews(){const n=ncfg(),c=readNews(),fresh=c&&c.key===newsKey()&&(Date.now()-(c.ts||0)<6*60*60*1000);if(fresh){paintNews();return}if(!n.auto)return;newsFetch(false)}
+function autoNews(){const n=ncfg(),c=readNews(),fresh=c&&c.key===newsKey()&&(Array.isArray(c.items)||c.provider==='ai')&&(Date.now()-(c.ts||0)<30*60*1000);if(fresh){paintNews();return}if(!n.auto)return;newsFetch(false)}
 /* ---------- settings: weather location + news topics ---------- */
 let found=[];
 function setHtml(){const n=ncfg(),l=cfg().loc;
  const custom=n.topics.filter(t=>!TOPICS.includes(t));
- return `<section class="card s12" id="newsset"><h2>📰 News & ☁️ Weather</h2><p class="muted small">Choose what the Today page shows. News is written by your AI assistant using live Google Search.</p>
+ return `<section class="card s12" id="newsset"><h2>📰 News & ☁️ Weather</h2><p class="muted small">Choose what the Today page shows. News comes from Google News: the most-read stories of the last 24 hours come first.</p>
  <div class="field"><label>Weather location${l?': <b>'+X(l.name)+'</b>':''}</label><div class="row"><input id="v102city" placeholder="Search a city, e.g. Nairobi" aria-label="City"><button class="alt" style="flex:0" onclick="v102.search()">Search</button><button class="line" onclick="v102.geo()">📍 Use my location</button></div><div id="v102res" class="row" style="flex-wrap:wrap;margin-top:6px"></div></div>
  <p><b>News topics</b> <span class="muted small">(tap to turn on or off)</span></p><div class="chips">${[...TOPICS,...custom].map(t=>`<button type="button" class="chip ${n.topics.includes(t)?'on':''}" data-t="${X(t)}" onclick="v102.topic(this.dataset.t)">${X(t)}</button>`).join('')}</div>
  <div class="row"><div class="field"><label>Add your own topic</label><input id="v102topic" placeholder="e.g. Premier League, Python, farming"></div><button class="alt" style="flex:0" onclick="v102.addTopic()">Add</button></div>
  <div class="row"><div class="field"><label>Region or country focus (optional)</label><input id="v102reg" value="${X(n.region)}" placeholder="e.g. Kenya" onchange="v102.setN('region',this.value.trim())"></div><div class="field"><label>Stories</label><select onchange="v102.setN('count',+this.value)">${[3,4,5,6,8].map(x=>`<option ${n.count===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Style</label><select onchange="v102.setN('style',this.value)"><option value="summary" ${n.style==='summary'?'selected':''}>Headline + summary</option><option value="headlines" ${n.style==='headlines'?'selected':''}>Headlines only</option></select></div></div>
- <label class="chk"><input type="checkbox" ${n.auto?'checked':''} onchange="v102.setN('auto',this.checked)"> Fetch news automatically once a day (uses one AI request)</label>
+ <label class="chk"><input type="checkbox" ${n.auto?'checked':''} onchange="v102.setN('auto',this.checked)"> Refresh news automatically (every 30 minutes while Today is open)</label>
  <div class="row"><button onclick="v102.news(true);go('dashboard')">Refresh news now</button></div></section>`}
 /* ---------- AI coach panels ---------- */
 const gen=o=>Object.entries(o||{}).filter(([k,v])=>v!==''&&v!=null&&typeof v!=='object'&&!/^(id|createdAt)$/.test(k)).map(([k,v])=>k+'='+v).join(', ');
@@ -2120,12 +2140,14 @@ async function thriveHashPin(pin,salt){if(!crypto?.subtle)throw Error('Secure PI
 function thrivePinRecord(){return thriveSecurity().financePin||null}
 /* v17: one 4-digit PIN locks Finance and Journal. The PIN record (db.security.financePin) is unchanged. */
 const THRIVE_JOURNAL_GRACE_MS=60*1000;
-function thriveJournalLockOn(){return thriveSecurity().journalLock!==false}
+/* v18: Journal no longer locks as a whole; single notes are locked instead (thrive-v18-js). */
+function thriveJournalLockOn(){return false}
+window.thriveHasPin=()=>!!thrivePinRecord();window.thriveCheckPin=async function(pin){const rec=thrivePinRecord();if(!rec)return null;return (await thriveHashPin(String(pin),rec.salt))===rec.hash};window.thriveSetPin=async function(pin){const salt=uid()+uid();thriveSecurity().financePin={salt,hash:await thriveHashPin(String(pin),salt),version:1,updatedAt:new Date().toISOString()};persist()};
 function thrivePinScreen(kind='unlock',error='',area){
  if(area)thrivePinArea=area;area=thrivePinArea;thrivePinKind=kind;
  const rec=thrivePinRecord(),jr=area==='journal',off=area==='journal-off';
  const title=kind==='setup'?'Create your PIN':kind==='change'?'Change your PIN':off?'Turn off the Journal lock':jr?'Journal is locked':'Finance is locked';
- const description=kind==='setup'?`Choose a 4-digit PIN. It locks Finance${thriveJournalLockOn()?' and Journal':''}, and you will need it each time you come back from another page.`:kind==='change'?'Enter your current PIN and choose a new 4-digit PIN. The same PIN opens Finance and Journal.':off?'Enter your PIN to stop asking for it when you open Journal. Finance stays locked.':jr?'Enter your 4-digit PIN to open your journal.':'Enter your 4-digit PIN to open your financial records.';
+ const description=kind==='setup'?`Choose a 4-digit PIN. It locks Finance and any journal note you lock, and you will need it each time you come back from another page.`:kind==='change'?'Enter your current PIN and choose a new 4-digit PIN. The same PIN opens Finance and your locked notes.':off?'Enter your PIN to stop asking for it when you open Journal. Finance stays locked.':jr?'Enter your 4-digit PIN to open your journal.':'Enter your 4-digit PIN to open your financial records.';
  const fields=kind==='setup'?`<div class="field"><label>New 4-digit PIN</label><input id="thrivePin1" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" maxlength="4" required></div><div class="field"><label>Confirm PIN</label><input id="thrivePin2" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" maxlength="4" required></div>`:kind==='change'?`<div class="field"><label>Current PIN</label><input id="thrivePinCurrent" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div><div class="field"><label>New 4-digit PIN</label><input id="thrivePin1" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div><div class="field"><label>Confirm new PIN</label><input id="thrivePin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div>`:`<div class="field"><label>4-digit PIN</label><input id="thrivePin1" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{4}" maxlength="4" required></div>`;
  const label=kind==='setup'?(jr?'Set PIN and open Journal':'Set PIN and open Finance'):kind==='change'?'Update PIN':off?'Turn off Journal lock':jr?'Unlock Journal':'Unlock Finance';
  document.body.classList.remove('nb-open');
@@ -2162,7 +2184,7 @@ go=function(p){if(page==='finance'&&p!=='finance')thriveFinanceUnlocked=false;if
 function thriveIdle(){clearTimeout(thriveIdleTimer);thriveIdleTimer=setTimeout(()=>{if(!db||!email)return;thriveFinanceUnlocked=false;if(page!=='dashboard'){thriveBaseGo('dashboard');msg('You were inactive for 10 minutes, so Thrive returned to the dashboard. Finance is locked.')}else if(page==='finance'){thriveBaseGo('dashboard');msg('Finance was locked after inactivity.')}thriveIdleLast=Date.now();thriveResetIdle()},THRIVE_IDLE_MS)}
 function thriveResetIdle(){thriveIdleLast=Date.now();if($('#app')&&!$('#app').classList.contains('hidden'))thriveIdle()}
 ['pointerdown','keydown','touchstart','click','input','change','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(Date.now()-thriveIdleLast>500)thriveResetIdle()},{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){thriveHiddenAt=Date.now();if(page==='journal'){try{thriveJournalSave(false)}catch(_){}}if(page==='finance')thriveFinanceUnlocked=false;clearTimeout(thriveIdleTimer)}else{const idle=Date.now()-thriveIdleLast;if(idle>=THRIVE_IDLE_MS){thriveFinanceUnlocked=false;thriveBaseGo('dashboard');msg('You were inactive for 10 minutes, so Thrive returned to the dashboard. Finance is locked.');thriveResetIdle()}else{if(page==='finance'&&!thriveFinanceUnlocked)thrivePinScreen(thrivePinRecord()?'unlock':'setup','','finance');if(page==='journal'&&thriveJournalUnlocked&&thriveJournalLockOn()&&thriveHiddenAt&&Date.now()-thriveHiddenAt>=THRIVE_JOURNAL_GRACE_MS){thriveJournalUnlocked=false;thriveShowLock('journal')}thriveResetIdle()}}});
-function thriveAddSettingsControls(){const grid=$('#main .grid');if(!grid||$('#thrive-security-settings'))return;const verified=cloudMode&&supabaseClient? 'Cloud account mode is active. Supabase must have email confirmations enabled in Authentication settings.':'Local/demo mode is active; cloud verification and cross-device sync are unavailable until Supabase is configured.';grid.insertAdjacentHTML('beforeend',`<section class="card s12" id="thrive-security-settings"><h2>Security, sync & data</h2><p>${thriveEsc(verified)}</p><p class="muted small">Your 4-digit PIN locks Finance${thriveJournalLockOn()?' and Journal':''}. ${thriveJournalLockOn()?'Journal locks again when you leave it, or after Thrive has been in the background for a minute.':'Journal opens without a PIN.'}</p><div class="row" style="flex-wrap:wrap"><button type="button" class="alt" onclick="thriveChangePin()">Change PIN</button><button type="button" class="line" onclick="thriveResetPin()">Reset PIN (account password)</button><button type="button" class="alt" id="thriveJournalLockBtn" onclick="thriveJournalLockToggle()">${thriveJournalLockOn()?'Stop locking Journal':'Lock Journal with PIN'}</button><button type="button" class="alt" onclick="thriveMigrateLocal()">Import this email's local demo data to cloud</button><button type="button" class="line" onclick="thriveDeleteAllData()">Delete all my Thrive data</button><button type="button" class="line" onclick="alert(thriveWatchCompatibility())">Check device/watch compatibility</button></div><p class="muted small">Deleting data keeps your sign-in account but clears planner, journal, health, finance, learning and other app records. Export a backup first. Local demo data on another device is not deleted.</p></section>`)}
+function thriveAddSettingsControls(){const grid=$('#main .grid');if(!grid||$('#thrive-security-settings'))return;const verified=cloudMode&&supabaseClient? 'Cloud account mode is active. Supabase must have email confirmations enabled in Authentication settings.':'Local/demo mode is active; cloud verification and cross-device sync are unavailable until Supabase is configured.';grid.insertAdjacentHTML('beforeend',`<section class="card s12" id="thrive-security-settings"><h2>Security, sync & data</h2><p>${thriveEsc(verified)}</p><p class="muted small">Your 4-digit PIN locks Finance and any journal note you lock with the 🔒 button inside that note. A locked note locks again when you leave it, or after Thrive has been in the background for a minute.</p><div class="row" style="flex-wrap:wrap"><button type="button" class="alt" onclick="thriveChangePin()">Change PIN</button><button type="button" class="line" onclick="thriveResetPin()">Reset PIN (account password)</button><button type="button" class="alt" onclick="thriveMigrateLocal()">Import this email's local demo data to cloud</button><button type="button" class="line" onclick="thriveDeleteAllData()">Delete all my Thrive data</button><button type="button" class="line" onclick="alert(thriveWatchCompatibility())">Check device/watch compatibility</button></div><p class="muted small">Deleting data keeps your sign-in account but clears planner, journal, health, finance, learning and other app records. Export a backup first. Local demo data on another device is not deleted.</p></section>`)}
 async function thriveVerifyAccountPassword(password){if(!password)throw Error('Account password is required.');if(cloudMode&&supabaseClient){const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw Error('Account password was not accepted. No changes were made.');return true}const a=users()[email];if(!a||!a.hash||!a.salt)throw Error('This local demo account cannot securely verify its account password.');if(await hashPw(password,a.salt)!==a.hash)throw Error('Account password was not accepted. No changes were made.');return true}
 async function thriveResetPin(){const password=prompt('Enter your ACCOUNT password to reset your PIN:','');if(password===null)return;try{await thriveVerifyAccountPassword(password);delete thriveSecurity().financePin;persist();thriveFinanceUnlocked=false;thriveJournalUnlocked=false;thrivePinScreen('setup','','finance');msg('Account password verified. Choose a new PIN.')}catch(e){msg(e.message||'Could not verify account password.')}}
 function thriveChangePin(){if(!thrivePinRecord()){thrivePinScreen('setup','','finance');return}thrivePinScreen('change')}
@@ -3198,8 +3220,8 @@ const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const firstLine=n=>String(n&&n.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'';
 const label=n=>(n.title||'').trim()||firstLine(n).slice(0,60)||'Untitled';
 const notes=()=>(typeof db!=='undefined'&&db&&Array.isArray(db.notes))?db.notes:[];
-function fillTitle(id){const n=notes().find(x=>x.id===id);if(!n||(n.title||'').trim())return false;const f=firstLine(n).slice(0,60);if(!f)return false;n.title=f;try{persist()}catch(_){}return true}
-window.jlist=jlist=function(){const q=String((typeof jq!=='undefined'&&jq)||'').toLowerCase();const l=notes().filter(n=>((n.title||'')+' '+(n.body||'')).toLowerCase().includes(q)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||String(b.upd||b.date||'').localeCompare(String(a.upd||a.date||'')));const cur=typeof jn!=='undefined'?jn:null;return l.length?l.map(n=>`<div class="nrow ${n.id===cur?'on':''}" role="button" tabindex="0" onclick="noteOpen('${n.id}')" title="${E((n.body||'').slice(0,120))}"><b>${n.pin?'📌 ':''}${E(label(n))}</b><small>${E(n.date)}</small></div>`).join(''):'<p class="muted">No notes yet. Tap “+ New note” to start one.</p>'};
+function fillTitle(id){const n=notes().find(x=>x.id===id);if(!n||n.lock||(n.title||'').trim())return false;const f=firstLine(n).slice(0,60);if(!f)return false;n.title=f;try{persist()}catch(_){}return true}
+window.jlist=jlist=function(){const q=String((typeof jq!=='undefined'&&jq)||'').toLowerCase();const l=notes().filter(n=>((n.title||'')+' '+(n.lock?'':(n.body||''))).toLowerCase().includes(q)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||String(b.upd||b.date||'').localeCompare(String(a.upd||a.date||'')));const cur=typeof jn!=='undefined'?jn:null;return l.length?l.map(n=>`<div class="nrow ${n.id===cur?'on':''}${n.lock?' tv18-locked':''}" role="button" tabindex="0" onclick="noteOpen('${n.id}')" onkeydown="if(event.key==='Enter'){event.preventDefault();noteOpen('${n.id}')}" title="${n.lock?'Locked note':E((n.body||'').slice(0,120))}"><b>${n.pin?'📌 ':''}${n.lock?'🔒 ':''}${E(n.lock?((n.title||'').trim()||'Locked note'):label(n))}</b><small>${E(n.lock?'Locked · '+n.date:n.date)}</small></div>`).join(''):'<p class="muted">No notes yet. Tap “+ New note” to start one.</p>'};
 window.thriveJournalSaveNow=function(){
  const b=document.querySelector('#tjSave');
  try{thriveJournalSave(false)}catch(e){console.error('Journal save',e);say('Could not save this note. Try again.');return}
@@ -3215,9 +3237,9 @@ function tidy(){
  document.querySelectorAll('#main .tj-books').forEach(x=>x.remove());
  document.querySelectorAll('#main select[aria-label="Notebook"]').forEach(s=>{const r=s.parentElement;s.remove();if(r&&r.classList.contains('row')&&!r.querySelector('select,input,button'))r.remove()});
  const acts=document.querySelector('#main .tj-wrap .tj-actions');
- if(acts&&!acts.querySelector('#tjSave')){const b=document.createElement('button');b.type='button';b.id='tjSave';b.className='tj-ibtn';b.title='Save note';b.setAttribute('aria-label','Save note');b.textContent='💾';b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>window.thriveJournalSaveNow());acts.insertBefore(b,acts.firstChild)}
+ if(acts&&!acts.querySelector('#tjLock')&&typeof window.thriveNoteLockButton==='function')acts.insertBefore(window.thriveNoteLockButton(),acts.firstChild)
 }
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&document.querySelector('#main #tjSave')){e.preventDefault();window.thriveJournalSaveNow()}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&document.querySelector('#main #thriveJournalDoc')){e.preventDefault();window.thriveJournalSaveNow()}});
 
 let lastJn=null;
 const prev=window.render||render;
@@ -3288,4 +3310,139 @@ render=window.render=function(p){try{if(window.thrivePrivacyGate(p))return}catch
 .fx-today-h h3{margin:0}
 .fx-today .fx-stats{margin-bottom:10px}
 </style>
+<style id="thrive-v18-css">
+/* v18: per-note lock (PIN dialog + lock button), news list, widget data. */
+.tv18-pin{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:rgba(12,20,38,.55)}
+.tv18-pin-card{width:min(360px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25);display:grid;gap:12px;text-align:center}
+.tv18-pin-ic{width:56px;height:56px;border-radius:50%;background:var(--pale);display:grid;place-items:center;font-size:26px;margin:0 auto}
+.tv18-pin-card h2{margin:0;font-size:20px;line-height:1.25}
+.tv18-pin-card p{margin:0;line-height:1.5}
+.tv18-pin-card label{display:block;text-align:left;font-size:14px;font-weight:600;margin-bottom:4px}
+.tv18-pin-card input{text-align:center;font-size:24px;letter-spacing:.5em;min-height:52px;width:100%;box-sizing:border-box}
+.tv18-pin-err{color:#b3261e;min-height:1.4em;font-size:14px}
+[data-dark="1"] .tv18-pin-err{color:#ffb4ab}
+.tv18-pin-row{display:flex;gap:8px}.tv18-pin-row button{flex:1;min-height:48px}
+.tv18-pin-help{font-size:14px;color:var(--muted)}
+#main #tjLock.on{background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important}
+#main .tv18-news{list-style:none;margin:6px 0 10px;padding:0;display:grid}
+#main .tv18-news li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+#main .tv18-news li:last-child{border-bottom:0}
+#main .tv18-news a{color:var(--ink);font-weight:650;text-decoration:none;line-height:1.4;overflow-wrap:anywhere}
+#main .tv18-news a:hover{color:var(--blue);text-decoration:underline}
+#main .tv18-news small{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#main .tv18-hot{background:var(--pale);color:var(--blue);border-radius:999px;padding:1px 8px;font-weight:700;font-size:12px}
+</style>
+<script id="thrive-v18-js">
+/* v18: lock single journal notes with the PIN (replaces the whole-Journal lock), keep News fresh,
+   and send today's steps, tasks and verse to the Android home screen widgets. */
+(function(){'use strict';
+const say=t=>{try{msg(t)}catch(_){console.log(t)}};
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const notes=()=>(typeof db!=='undefined'&&db&&Array.isArray(db.notes))?db.notes:[];
+const find=id=>id?notes().find(n=>n.id===id):null;
+const curId=()=>{try{return typeof jn!=='undefined'?jn:null}catch(_){return null}};
+const GRACE=60*1000;
+let openId=null,hiddenAt=0,fails=0,waitUntil=0,busy=false;
+
+/* ---------- Per-note lock ---------- */
+function closeDialog(){const d=document.querySelector('#tv18Pin');if(d)d.remove()}
+function refresh(){const b=document.querySelector('#tjLock');if(b)paint(b);const l=document.querySelector('#jl');if(l&&typeof jlist==='function')l.innerHTML=jlist()}
+function paint(b){const n=find(curId()),on=!!(n&&n.lock),l=on?'This note is locked. Tap to remove the lock':'Lock this note with your PIN';b.classList.toggle('on',on);b.textContent=on?'🔒':'🔓';b.title=l;b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',on?'true':'false')}
+function saveOpen(){try{if(typeof window.thriveJournalSave==='function'&&document.querySelector('#thriveJournalDoc'))window.thriveJournalSave(false)}catch(e){console.error('Note save',e)}}
+
+function ask(id,mode){
+ closeDialog();const setup=mode==='setup';
+ const box=document.createElement('div');box.id='tv18Pin';box.className='tv18-pin';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','tv18PinT');
+ box.innerHTML=`<form class="tv18-pin-card" novalidate><div class="tv18-pin-ic" aria-hidden="true">🔒</div><h2 id="tv18PinT">${setup?'Create a PIN to lock notes':'This note is locked'}</h2><p class="muted">${setup?'Choose a 4-digit PIN. The same PIN also opens Finance.':'Enter your 4-digit PIN to open it.'}</p>
+ <div><label for="tv18Pin1">${setup?'New 4-digit PIN':'4-digit PIN'}</label><input id="tv18Pin1" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="${setup?'new-password':'current-password'}"></div>
+ ${setup?'<div><label for="tv18Pin2">Confirm PIN</label><input id="tv18Pin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"></div>':''}
+ <p class="tv18-pin-err" role="alert"></p>
+ <div class="tv18-pin-row"><button type="button" class="line" data-cancel>Cancel</button><button type="submit">${setup?'Set PIN and lock':'Open note'}</button></div>
+ ${setup?'':'<p class="tv18-pin-help">Forgot your PIN? Reset it in Settings → Security with your account password.</p>'}</form>`;
+ document.body.appendChild(box);
+ const f=box.querySelector('form'),err=box.querySelector('.tv18-pin-err'),p1=box.querySelector('#tv18Pin1'),p2=box.querySelector('#tv18Pin2');
+ const fail=t=>{err.textContent=t;p1.value='';if(p2)p2.value='';p1.focus()};
+ box.querySelector('[data-cancel]').onclick=closeDialog;
+ box.addEventListener('click',e=>{if(e.target===box)closeDialog()});
+ box.addEventListener('keydown',e=>{if(e.key==='Escape')closeDialog()});
+ f.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const btn=f.querySelector('button[type=submit]');btn.disabled=true;
+  try{
+   const a=p1.value.trim();
+   if(setup){
+    if(!/^\d{4}$/.test(a))return fail('PIN must be exactly four digits.');
+    if(a!==(p2?p2.value.trim():''))return fail('The PINs do not match.');
+    await window.thriveSetPin(a);const n=find(id);if(n){n.lock=true;openId=n.id;persist()}closeDialog();refresh();say('PIN created. This note is now locked.');return;
+   }
+   if(Date.now()<waitUntil)return fail(`Too many wrong tries. Wait ${Math.ceil((waitUntil-Date.now())/1000)} seconds, then try again.`);
+   if(!/^\d{4}$/.test(a))return fail('Enter all four digits.');
+   const ok=await window.thriveCheckPin(a);
+   if(ok===null){closeDialog();ask(id,'setup');return}
+   if(!ok){fails++;if(fails>=5){fails=0;waitUntil=Date.now()+30000;return fail('Too many wrong tries. Wait 30 seconds, then try again.')}return fail('Incorrect PIN. Try again.')}
+   fails=0;closeDialog();openId=id;baseOpen(id);
+  }catch(x){console.error('Note PIN',x);fail('Could not check the PIN. Try again.')}
+  finally{busy=false;if(btn.isConnected)btn.disabled=false}};
+ setTimeout(()=>p1.focus(),30);
+}
+
+async function toggleLock(){
+ const n=find(curId());if(!n)return;saveOpen();
+ if(n.lock){if(!confirm('Remove the lock from this note? It will open without your PIN.'))return;n.lock=false;persist();refresh();say('Lock removed from this note.');return}
+ if(!window.thriveHasPin()){ask(n.id,'setup');return}
+ n.lock=true;openId=n.id;persist();refresh();say('Note locked. Thrive asks for your PIN the next time you open it.');
+}
+/* The lock button takes the save button's place in the note header (notes save as you type). */
+window.thriveNoteLockButton=function(){const b=document.createElement('button');b.type='button';b.id='tjLock';b.className='tj-ibtn';paint(b);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',toggleLock);return b};
+
+const baseOpen=window.noteOpen;
+window.noteOpen=noteOpen=function(id){const n=find(id);if(n&&n.lock&&openId!==id){ask(id);return}return baseOpen.apply(this,arguments)};
+
+/* Outermost render wrapper: leaving a locked note locks it again, and a locked note never renders without the PIN. */
+const prevRender=window.render;
+render=window.render=function(p){
+ try{const q=p===undefined?page:p,cur=curId();if(q!=='journal')closeDialog();
+  if(openId&&(q!=='journal'||cur!==openId))openId=null;
+  if(q==='journal'&&cur){const n=find(cur);if(n&&n.lock&&openId!==cur){jn=null;document.body.classList.remove('nb-open')}}
+ }catch(e){console.error('Note lock',e)}
+ const r=prevRender.apply(this,arguments);
+ try{const b=document.querySelector('#tjLock');if(b)paint(b)}catch(_){}
+ return r};
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){hiddenAt=Date.now();if(openId)saveOpen();pushWidgets(true);return}
+ if(openId&&hiddenAt&&Date.now()-hiddenAt>=GRACE){saveOpen();openId=null;try{if(page==='journal'&&curId()){jn=null;document.body.classList.remove('nb-open');window.render('journal');say('Your locked note closed while Thrive was in the background.')}}catch(e){console.error('Note relock',e)}}
+});
+try{if(typeof page!=='undefined'&&page==='journal'&&document.querySelector('#main .tj-wrap .tj-actions')&&!document.querySelector('#tjLock'))window.render('journal')}catch(_){}
+
+/* ---------- News: refresh while Today is open ---------- */
+setInterval(()=>{try{if(!document.hidden&&typeof page!=='undefined'&&page==='dashboard'&&document.querySelector('#newsbox')&&window.v102&&window.v102.showNews)window.v102.showNews()}catch(e){console.warn('News refresh',e)}},5*60*1000);
+
+/* ---------- Android home screen widgets ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const dayStr=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function verseOn(day,offset){
+ try{if(offset===0&&typeof window.verse==='function'){const v=window.verse();if(v&&v[0])return [String(v[0]),String(v[1]||'')]}}catch(_){}
+ try{const list=typeof verses!=='undefined'&&Array.isArray(verses)?verses:[];if(!list.length)return null;const d=new Date(day+'T12:00:00'),a=new Date('2026-01-01T12:00:00');const v=list[Math.abs(Math.floor((d-a)/86400000))%list.length];return v?[String(v[0]),String(v[1]||'')]:null}catch(_){return null}
+}
+function widgetData(){
+ const d=today(),h=(db.health||{})[d]||{};
+ let goal=8000;try{goal=Math.max(1,Math.round(+(window.thriveFitGoals&&window.thriveFitGoals().steps)||8000))}catch(_){}
+ const all=Array.isArray(db.tasks)?db.tasks:[],tt=all.filter(t=>t&&t.date===d);
+ const open=all.filter(t=>t&&!t.done&&t.date&&t.date<=d).sort((a,b)=>String(a.date).localeCompare(String(b.date))||(b.star?1:0)-(a.star?1:0));
+ const vs={};for(let i=0;i<8;i++){const day=dayStr(i),v=verseOn(day,i);if(v)vs[day]=v}
+ return {v:1,date:d,steps:Math.max(0,Math.round(parseFloat(h.steps)||0)),stepGoal:goal,tasksDone:tt.filter(t=>t.done).length,tasksTotal:tt.length,openCount:open.length,tasks:open.slice(0,2).map(t=>String(t.title||'Task').replace(/\s+/g,' ').trim().slice(0,80)),verses:vs};
+}
+let lastSent='',wTimer=null;
+function pushWidgets(now){
+ if(typeof window.ThriveWidgetPush!=='function')return;
+ clearTimeout(wTimer);
+ const send=()=>{try{if(typeof db==='undefined'||!db||typeof email==='undefined'||!email)return;const data=widgetData(),s=JSON.stringify(data);if(s===lastSent)return;lastSent=s;Promise.resolve(window.ThriveWidgetPush(data)).catch(e=>{lastSent='';console.warn('Widget update',e)})}catch(e){console.warn('Widget data',e)}};
+ if(now)send();else wTimer=setTimeout(send,2500);
+}
+window.thrivePushWidgets=()=>pushWidgets(true);
+const prevPersist=window.persist;
+if(typeof prevPersist==='function'){persist=window.persist=function(){const r=prevPersist.apply(this,arguments);pushWidgets(false);return r}}
+setInterval(()=>{if(!document.hidden)pushWidgets(true)},60*1000);
+setTimeout(()=>pushWidgets(true),4000);
+})();
+</script>
 </body></html>
