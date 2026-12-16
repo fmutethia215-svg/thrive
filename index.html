@@ -100,7 +100,7 @@ html{color-scheme:light}body{overflow-x:hidden;-webkit-text-size-adjust:100%;tex
 </style>
 <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://wwxdfbdynvoqlaamxwdw.supabase.co" crossorigin>
-</head><body>
+<link rel="stylesheet" href="v23.css"></head><body>
 <div id="auth" class="authwrap"><div class="auth"><div class="logo">thrive<b>.</b></div><p class="eyebrow">YOUR PERSONAL GROWTH SPACE</p><h1 id="authTitle">Welcome back</h1><p class="sub" id="authSub">Log in to continue your plan.</p><div class="notice" style="margin:14px 0">Thrive cloud accounts are configured. Create an account, verify your email, and sign in to sync your records across devices. An internet connection is needed for account access and cloud sync.</div>
 <div class="tabs"><button id="loginTab" class="active" onclick="authMode('login')">Log in</button><button id="signupTab" onclick="authMode('signup')">Create account</button></div>
 <form id="authForm"><div class="field" id="nameField" style="display:none"><label>Your name</label><input id="name" placeholder="Name"></div><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username" placeholder="you@example.com"></div><div class="field" id="passwordField"><label>Password</label><input id="password" type="password" minlength="6" autocomplete="current-password"></div><div class="field hidden" id="newPasswordField"><label>New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password"></div><button id="authButton" style="width:100%">Log in</button></form>
@@ -272,7 +272,7 @@ async function aiSend(){let i=$('#aiin'),t=i.value.trim();if(!t)return;i.value='
 /* ===== v5: multi-provider AI (Gemini free, Groq free, Claude) ===== */
 const AIP={gemini:['Google Gemini (free)','gemini-3.6-flash','https://aistudio.google.com/apikey'],groq:['Groq (free)','llama-3.3-70b-versatile','https://console.groq.com/keys'],claude:['Claude (paid)','claude-sonnet-5-5','https://console.anthropic.com']};
 /* v22.1 build marker: shown in Settings so an old cached copy is easy to spot. */
-window.THRIVE_BUILD='22.1.0';
+window.THRIVE_BUILD='23.0.0';
 /* v22: keys lose spaces, line breaks and invisible characters; Gemini falls back through current models. */
 const aiClean=s=>String(s==null?'':s).replace(/[\s\u00A0\u180E\u200B-\u200F\u2028\u2029\u2060\uFEFF]/g,'');
 try{for(let i=localStorage.length-1;i>=0;i--){const n=localStorage.key(i);if(n&&n.indexOf('thrive_ai_key_')===0){const v=localStorage.getItem(n)||'',c=aiClean(v);if(c!==v){if(c)localStorage.setItem(n,c);else localStorage.removeItem(n)}}}}catch(_){}
@@ -2245,6 +2245,19 @@ if(window.v102&&typeof v102.closeNote==='function')window.closeNote=v102.closeNo
 (function(){const auth=$('#auth');if(!auth||$('#thrive-auth-preview'))return;const box=document.createElement('div');box.id='thrive-auth-preview';box.innerHTML=`<section class="card"><h2>How saving works</h2><p>⚡ <b>Instant:</b> edits are saved locally as you work.</p><p>☁ <b>Cloud:</b> when signed in and connected, changes sync through your Thrive account.</p><p>↻ <b>Offline:</b> the app can keep a local copy; sync requires reconnecting.</p><p class="muted small">If sync fails, check the status before switching devices.</p></section><section class="card"><h2>Your device</h2><p>▣ ${/Android|iPhone|Mobile/i.test(navigator.userAgent)?'Phone / mobile browser':'Computer / browser'}</p><p>${navigator.onLine?'● Internet connection available':'● Currently offline'}</p><p class="muted small">Sign in on another device with the same verified account. This screen does not claim to know other devices' live status.</p></section>`;auth.appendChild(box)})();
 
 try{if(typeof thriveGLToggleMission==='function'&&typeof window.thriveGLToggleMission!=='function')window.thriveGLToggleMission=thriveGLToggleMission}catch(_){}
+/* v23: small state bridge for the newer layer, which lives in another script scope. */
+window.ThriveFin={
+ get tab(){return fTab},set tab(v){fTab=v},
+ get month(){return fm},set month(v){fm=v},
+ get edit(){return fed},set edit(v){fed=v},
+ get form(){return F},
+ setForm:function(t,c,a){F.type=t||'Expense';F.cat=c||'';F.acct=a||''},
+ cats:function(t){try{return catList(t)}catch(_){return []}},
+ accts:function(){try{return acctList()}catch(_){return []}},
+ freq:FREQ,
+ goalName:function(id){try{return gname(id)}catch(_){return ''}},
+ next:function(r){try{return nextDue(r)}catch(_){return ''}}
+};
 })();
 </script>
 
@@ -2863,7 +2876,7 @@ const activeMin=d=>Math.round(wToday(d).reduce((a,w)=>a+num(w.minutes),0)+num(Hr
 const kcalDay=d=>Math.round(wToday(d).reduce((a,w)=>a+num(w.kcal),0)+Math.max(0,num(Hr(d).steps)-wToday(d).reduce((a,w)=>a+num(w.steps),0))*0.0005*weightKg());
 const KIND={walk:['🚶','Walk',3.5],run:['🏃','Run',9.8],cycle:['🚴','Cycle',7.5],hike:['🥾','Hike',6],strength:['🏋','Strength',5],yoga:['🧘','Yoga',2.5],other:['✚','Other',4]};
 let tab='today',hubFresh=true;
-window.thriveWeightKg=weightKg;window.thriveFitGoals=()=>G().goals;window.thriveFitPedStart=()=>pedStart();
+window.thriveWeightKg=weightKg;window.thriveFitGoals=()=>G().goals;window.thriveFitPedStart=()=>pedStart();window.thriveFitPedStop=()=>pedStop();
 
 /* ---------- Phone step counter (accelerometer, foreground) ---------- */
 const P=window.thriveFitPed=window.thriveFitPed||{on:false,last:0,avg:9.8,above:false,session:0,buf:0};
@@ -3169,7 +3182,6 @@ let lastJn=null;
 const prev=window.render||render;
 render=window.render=function(p){
  try{if(lastJn&&(p!=='journal'||jn!==lastJn))fillTitle(lastJn)}catch(_){}
- try{if(jf!=='All')jf='All'}catch(_){}
  const r=prev.apply(this,arguments);
  try{lastJn=(p==='journal'&&typeof jn!=='undefined')?jn:null;tidy()}catch(e){console.error('Journal tidy',e)}
  return r};
@@ -3511,4 +3523,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st&&st.en
 </script>
 <script src="v20.js"></script>
 <script src="v21.js"></script>
+<script src="v23.js"></script>
 </body></html>

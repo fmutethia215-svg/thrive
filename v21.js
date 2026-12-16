@@ -494,13 +494,19 @@
   function enhanceFinance() {
     var fx = $('#main .fx');
     if (!fx || $('#v21Mpesa')) return;
+    var isV23 = fx.classList && fx.classList.contains('v23-fin');
+    var mount = $('#v23MpesaMount');
+    if (isV23 && !mount) return; // v23 shows the paste card only on the Entries tab
     var card = document.createElement('section');
     card.className = 'fx-card v21-mpesa';
     card.id = 'v21Mpesa';
     card.innerHTML = '<h3>Paste an M-Pesa message</h3><p class="muted small" style="margin:0 0 8px">Paste the SMS, then check the details before saving. Nothing is sent anywhere.</p><textarea id="v21MpesaText" placeholder="e.g. QGH7XXXX Confirmed. Ksh1,200.00 sent to NAIVAS SUPERMARKET on 4/12/26 at 6:12 PM." aria-label="M-Pesa message"></textarea><div class="v21-quick-chips"><button type="button" class="alt" onclick="v21MpesaParse()">Read message</button><button type="button" onclick="var e=document.getElementById(\'v21MpesaText\');if(e)e.value=\'\'">Clear</button></div>';
-    var tabs = $('#main .fn-tabs');
-    if (tabs && tabs.parentElement) tabs.insertAdjacentElement('afterend', card);
-    else fx.appendChild(card);
+    if (mount) mount.appendChild(card);
+    else {
+      var tabs = $('#main .fn-tabs');
+      if (tabs && tabs.parentElement) tabs.insertAdjacentElement('afterend', card);
+      else fx.appendChild(card);
+    }
     if (pendingFinanceAdd) setTimeout(function () { ensureFinanceAdd(); }, 60);
   }
 
@@ -897,6 +903,7 @@
         localStorage.removeItem('thrive_demo_session');
       }
       try { localStorage.removeItem('thrive_cache_' + email); } catch (_) {}
+      try { if (typeof window.ThriveMediaClear === 'function') await window.ThriveMediaClear(); } catch (_) {}
       say('Your data was deleted. Signing out.');
       setTimeout(function () { location.reload(); }, 500);
     } catch (e) {

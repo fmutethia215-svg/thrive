@@ -669,7 +669,7 @@
     if (!fx.querySelector('#tv20KcalForm')) {
       const card = document.createElement('div');
       card.className = 'fx-card v20-kcal';
-      card.innerHTML = '<h3>🔥 Add calories burned by hand</h3><p class="muted small" style="margin:0 0 10px">Use this for a gym machine, a watch or another app. It adds to today’s burn ring without changing your active minutes.</p>'
+      card.innerHTML = '<h3>🔥 Add calories burned by hand</h3><p class="muted small" style="margin:0 0 10px">Use this for a gym machine or another app. It adds to today’s burn ring without changing your active minutes.</p>'
         + '<form id="tv20KcalForm" class="v20-manual-kcal"><label>Date<input type="date" name="date" value="' + dayKey() + '" max="' + dayKey() + '" required></label><label>Calories<input type="number" name="kcal" min="1" max="5000" inputmode="numeric" required placeholder="e.g. 250"></label><label style="grid-column:1/-1">Note (optional)<input name="note" maxlength="80" placeholder="e.g. treadmill"></label><button type="submit" class="fx-btn">Add calories</button></form>';
       const quick = [...fx.querySelectorAll('.fx-card')].find(c => /Quick log for today/i.test(c.textContent || ''));
       const start = [...fx.querySelectorAll('.fx-card')].find(c => /Start an activity/i.test(c.textContent || ''));
@@ -796,7 +796,7 @@
       list.innerHTML = '<div class="tv20-empty"><b>No tasks yet</b><span>Add one small next step below. You can always change it later.</span></div>';
     }
     const jl = $('#jl');
-    if (jl && /No notes here yet/i.test(jl.textContent || '') && !jl.querySelector('.tv20-empty')) {
+    if (jl && !jl.closest('.v23-journal') && /No notes here yet/i.test(jl.textContent || '') && !jl.querySelector('.tv20-empty')) {
       jl.innerHTML = '<div class="tv20-empty"><b>No notes here yet</b><span>Tap “New note” to write something. Search and notebooks will find it later.</span></div>';
     }
     const mealsText = $('#main');
@@ -1014,6 +1014,10 @@
      ===================================================================== */
   let undoTimer = null;
   function offerUndo(label, restore) {
+    if (window.ThriveUndo && typeof window.ThriveUndo.offer === 'function') {
+      window.ThriveUndo.offer(label, restore);
+      return;
+    }
     const old = $('#tv20Undo'); if (old) old.remove();
     const bar = document.createElement('div');
     bar.id = 'tv20Undo';
