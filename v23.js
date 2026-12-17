@@ -36,6 +36,7 @@
   var cash = function (v) { return hideMoney() ? (dbx() && dbx().profile && dbx().profile.currency ? dbx().profile.currency : 'KES') + ' ••••' : money(v); };
   var uidv = function () { return 'v23' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
   var N = function (v) { return num(v); };
+  var v23FocusOn = false;
 
   window.ThriveV23 = { version: VERSION, render: function () { rerender('journal'); } };
   try { window.THRIVE_BUILD = VERSION; } catch (_) {}
@@ -462,6 +463,34 @@
     if (src) d.nbCovers[name] = src; else delete d.nbCovers[name];
     save(); v23CloseModal(); rerender('journal');
   };
+  window.v23ToggleFocus = function (force) {
+    var wrap = $('#main .v23-journal');
+    if (!wrap) return;
+    var on = typeof force === 'boolean' ? force : !wrap.classList.contains('v23-focus');
+    if (on && !$('#thriveJournalDoc')) { say('Open a note first.'); return; }
+    v23FocusOn = on;
+    wrap.classList.toggle('v23-focus', on);
+    document.body.classList.toggle('v23-focus-mode', on);
+    var btn = $('#v23FocusBtn');
+    if (btn) {
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var label = btn.querySelector('.fs-label');
+      if (label) label.textContent = on ? 'Exit' : 'Full';
+      btn.title = on ? 'Exit full-screen writing (Esc)' : 'Full-screen writing (Esc to exit)';
+    }
+    if (on) setTimeout(function () {
+      var d = $('#thriveJournalDoc');
+      if (d) { try { d.focus({ preventScroll: true }); } catch (_) { d.focus(); } }
+    }, 50);
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var wrap = $('#main .v23-journal.v23-focus');
+    if (!wrap) return;
+    if ($('#v23AaSheet.open') || $('#thriveAIWritePanel.open')) return;
+    window.v23ToggleFocus(false);
+  });
   window.v23AddTag = function () {
     var n = jnote();
     if (!n) return;
@@ -556,10 +585,10 @@
       var tags = (n.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
       var content = n.html ? sanitize(n.html) : esc(n.body || '').replace(/\n/g, '<br>');
       editor = '<section class="v23-jeditor tj-main"><header class="v23-jtop">' +
-        '<button type="button" class="line back" onclick="(window.v102&&v102.closeNote?v102.closeNote():window.closeNote())" aria-label="Back to notes">←</button>' +
+        '<button type="button" class="line back" onclick="if(window.v23ToggleFocus)v23ToggleFocus(false);(window.v102&&v102.closeNote?v102.closeNote():window.closeNote())" aria-label="Back to notes">←</button>' +
         '<input class="v23-jtitle" aria-label="Note title" placeholder="Name this note" value="' + esc(n.title || '') + '" oninput="thriveJournalEdit(\'title\',this.value)">' +
         '<span id="thriveJournalStatus" class="v23-jstatus saved" aria-live="polite">Saved</span>' +
-        '<div class="v23-jactions"><button type="button" class="line" onclick="thriveJournalSave(true)" title="Save now" aria-label="Save now">💾</button><span id="tjLockSlot"></span><button type="button" class="line ' + (n.pin ? 'on' : '') + '" onclick="notePin()" title="Pin note" aria-label="Pin note">📍</button><button type="button" class="line" onclick="thriveExportJournalWord()" title="Export note" aria-label="Export note">⬇</button><button type="button" class="line" onclick="noteDel()" title="Delete note" aria-label="Delete note">🗑</button></div></header>' +
+        '<div class="v23-jactions"><button type="button" class="line v23-fs-btn' + (v23FocusOn ? ' on' : '') + '" id="v23FocusBtn" onclick="v23ToggleFocus()" title="Full-screen writing (Esc to exit)" aria-label="Full-screen writing" aria-pressed="' + (v23FocusOn ? 'true' : 'false') + '">⤢ <span class="fs-label">' + (v23FocusOn ? 'Exit' : 'Full') + '</span></button><button type="button" class="line" onclick="thriveJournalSave(true)" title="Save now" aria-label="Save now">💾</button><span id="tjLockSlot"></span><button type="button" class="line ' + (n.pin ? 'on' : '') + '" onclick="notePin()" title="Pin note" aria-label="Pin note">📍</button><button type="button" class="line" onclick="thriveExportJournalWord()" title="Export note" aria-label="Export note">⬇</button><button type="button" class="line" onclick="noteDel()" title="Delete note" aria-label="Delete note">🗑</button></div></header>' +
         '<div class="v23-jmeta"><span>' + esc(n.date || todayStr()) + '</span><span>· ' + esc(n.category || 'Notes') + '</span>' + moodHtml(n) + tags + '<button type="button" class="tag" style="cursor:pointer" onclick="v23AddTag()">＋ Tag</button><span id="thriveJournalWC"></span></div>' +
         '<div class="tj-col"><div id="thriveJournalEditorArea"><div class="v23-jdoc-wrap"><div id="thriveJournalDoc" class="thrive-word-page tj-page" contenteditable="true" role="textbox" aria-label="Journal document" aria-multiline="true" data-placeholder="Start writing…">' + content + '</div></div></div></div>' +
         '<div class="v23-jbar" role="toolbar" aria-label="Writing tools">' +
@@ -575,7 +604,7 @@
         '<button type="button" onclick="v23OpenAa()" title="Formatting" aria-label="Formatting">Aa</button>' +
         '</div>' + aiPanelHtml() + '</section>';
     }
-    return '<div class="v23-journal tj-wrap ' + (n ? 'open' : '') + '" data-tv20-side="1">' + list + editor + '</div>';
+    return '<div class="v23-journal tj-wrap ' + (n ? 'open' : '') + (v23FocusOn && n ? ' v23-focus' : '') + '" data-tv20-side="1">' + list + editor + '</div>';
   }
   try { window.journal = function () { return journalHtml(); }; } catch (_) {}
   try { journal = window.journal; } catch (_) {}
@@ -1657,6 +1686,13 @@
   function after() {
     removeWatch();
     var p = typeof page !== 'undefined' ? page : '';
+    if (p !== 'journal') v23FocusOn = false;
+    try {
+      var jw = $('#main .v23-journal');
+      var focusLive = p === 'journal' && v23FocusOn && jw && $('#thriveJournalDoc');
+      document.body.classList.toggle('v23-focus-mode', !!focusLive);
+      if (jw) jw.classList.toggle('v23-focus', !!focusLive);
+    } catch (_) {}
     if (p === 'journal') {
       bindAi();
       bindJournal();

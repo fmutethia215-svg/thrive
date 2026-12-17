@@ -107,6 +107,9 @@
 #main .v23-jstatus.saved{color:var(--green)}
 #main .v23-jactions{display:flex;gap:2px;flex:0 0 auto}
 #main .v23-jactions button{min-width:40px;min-height:44px;padding:0;border-radius:11px;font-size:16px}
+#main .v23-jactions .v23-fs-btn{min-width:68px;padding:0 9px;gap:5px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:750}
+#main .v23-jactions .v23-fs-btn .fs-label{font-size:13px;line-height:1}
+#main .v23-jactions .v23-fs-btn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 #main .v23-jmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 2px;color:var(--muted);font-size:12px}
 #main .v23-jmeta .moods{display:flex;gap:3px}
 #main .v23-jmeta .moods button{min-width:34px;min-height:34px;padding:0;border-radius:999px;font-size:17px;background:transparent;border:1px solid transparent}
@@ -483,4 +486,83 @@
 
 @media(prefers-reduced-motion:reduce){
   #main .v23-jcard,.v23-aa-sheet,.v23-ai-sheet,#thriveUndo{transition:none}
+}
+
+/* ============================ Full-screen writing ============================ */
+body.v23-focus-mode{overflow:hidden!important}
+#main .v23-journal.v23-focus{
+  position:fixed!important;
+  inset:0!important;
+  z-index:110!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  min-height:0!important;
+  padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;
+  background:var(--bg)!important;
+}
+#main .v23-journal.v23-focus .v23-jnotes{display:none!important}
+#main .v23-journal.v23-focus .v23-jeditor{
+  flex:1 1 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:min(100%,980px)!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+#main .v23-journal.v23-focus .v23-jtop,
+#main .v23-journal.v23-focus .v23-jmeta,
+#main .v23-journal.v23-focus .v23-jbar{flex:0 0 auto}
+#main .v23-journal.v23-focus .v23-jtitle{font-size:19px;min-height:48px}
+#main .v23-journal.v23-focus .tj-col{
+  display:flex!important;
+  flex-direction:column!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+}
+#main .v23-journal.v23-focus .tj-col #thriveJournalEditorArea{display:flex!important;flex-direction:column!important;flex:1 1 auto;min-height:0}
+#main .v23-journal.v23-focus .v23-jdoc-wrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%}
+#main .v23-journal.v23-focus #thriveJournalDoc{
+  flex:1 1 auto;
+  width:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:auto;
+  border-radius:16px!important;
+  padding:clamp(22px,4vw,54px)!important;
+  font-size:17px;
+  line-height:1.8;
+}
+#main .v23-journal.v23-focus .v23-jbar{
+  position:relative!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  display:flex!important;
+  grid-template-columns:none!important;
+  margin-top:8px;
+  background:var(--card)!important;
+}
+#main .v23-journal.v23-focus .v23-jbar button{width:auto;min-width:44px}
+#main .v23-journal.v23-focus .v23-jbar .label{display:inline}
+@media(max-width:850px){
+  #main .v23-journal.v23-focus{padding:calc(8px + env(safe-area-inset-top)) 8px calc(112px + env(safe-area-inset-bottom))!important}
+  #main .v23-journal.v23-focus .v23-jmeta{font-size:11px}
+  #main .v23-journal.v23-focus #thriveJournalDoc{padding:16px!important;font-size:16px;border-radius:12px!important}
+  #main .v23-journal.v23-focus .v23-jbar{position:fixed!important;left:0!important;right:0!important;bottom:var(--v23-kb,0px)!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;margin:0;border-radius:14px 14px 0 0!important}
+  #main .v23-journal.v23-focus .v23-jbar button{width:100%!important;min-width:0!important}
+}
+@media(max-width:380px){
+  #main .v23-jactions .v23-fs-btn{min-width:44px;padding:0 6px}
+  #main .v23-jactions .v23-fs-btn .fs-label{display:none}
 }

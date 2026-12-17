@@ -11,6 +11,8 @@
 - Extras: mood, tags, pinned filter, "on this day", word goal and streak, templates, Trash with restore, notebook covers.
 - Short in-app tutorial behind the **?** button.
 
+- Full-screen writing button (⤢ Full / Exit) in the editor header: works on desktop and phone, focuses the note, hides the notes list and app navigation, and exits with Esc, Back or the same button.
+
 ## Finance (Money)
 - Tabs reduced to **Overview · Entries · Plan**.
 - Plain-language hero and summary: "Left to spend this month", "Left after spending", "Left after saving".
@@ -44,7 +46,7 @@ Used in empty states, goal covers, notebook covers and the AI picture picker.
 
 ## Build notes
 - Website build marker: `window.THRIVE_BUILD = '23.0.0'`.
-- Service worker cache: `thrive-shell-v23-1`.
+- Service worker cache: `thrive-shell-v23-2`.
 - Android kit: run `npm ci`, then `npm run build`; sync Capacitor and build with Android Studio / Gradle as usual.
 - Not verifiable from this environment: real-device keyboard/caret behaviour, Health Connect data from an Oraimo watch, widgets, notifications, Play signing and deployment of the `delete-account` Edge Function.
 - Gemini image generation requires a Gemini API key with access to an image-capable model.
