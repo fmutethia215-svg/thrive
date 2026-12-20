@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
   try {
     const upstream = await fetch(key, {
       headers: { "user-agent": "Mozilla/5.0 (compatible; ThriveNews/1.0)", accept: "application/rss+xml, application/xml;q=0.9, */*;q=0.5" },
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(5500),
     });
     if (!upstream.ok) return reply({ error: "Google News returned HTTP " + upstream.status }, 502);
     const xml = await upstream.text();

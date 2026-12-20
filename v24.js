@@ -1,4 +1,4 @@
-/* Thrive v24
+/* Thrive v25
    - Health & Move hub: Today, Workouts (live timer), Meals, Trends
    - Clock > Focus for the installed Android app (hidden when no native bridge)
    - Mouse-wheel scrolling that scrolls the panel under the pointer first
@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '24.0.0';
+  var VERSION = '25.0.0';
   try { window.THRIVE_BUILD = VERSION; } catch (_) {}
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -698,8 +698,10 @@
     var d = dbx() || {}; d.focus = d.focus && typeof d.focus === 'object' ? d.focus : {};
     if (!Array.isArray(d.focus.apps)) d.focus.apps = [];
     d.focus.apps = d.focus.apps.filter(function (a) { return a && (typeof a === 'string' || a.pkg); }).map(function (a) { return typeof a === 'string' ? { pkg: a, label: a } : { pkg: String(a.pkg), label: String(a.label || a.pkg) }; });
-    if (!(num(d.focus.duration) >= 5)) d.focus.duration = 45;
+    if (!(num(d.focus.durationSec) >= 1)) d.focus.durationSec = Math.max(1, Math.round(num(d.focus.duration) >= 1 ? num(d.focus.duration) * 60 : 45 * 60));
+    d.focus.duration = Math.max(1, Math.ceil(d.focus.durationSec / 60));
     d.focus.strict = !!d.focus.strict;
+    if (typeof d.focus.pushupGate !== 'boolean') d.focus.pushupGate = true;
     return d.focus;
   }
   function focusRing(ringId, frac) {
@@ -759,11 +761,12 @@
     }).join('') + '<p class="hint" style="margin:2px 0 0;font-size:12px;color:inherit;opacity:.8">Calls, messages, emergency, Settings and Thrive itself are never blocked.</p></div>';
   }
   function focusSetupHtml(st) {
-    var fx = focusPrefs(), apps = fx.apps, dur = num(fx.duration) || 45, strict = !!fx.strict;
+    var fx = focusPrefs(), apps = fx.apps, sec = Math.max(1, Math.round(num(fx.durationSec) || 2700)), strict = !!fx.strict;
+    var hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
     var need = !st.usageAccess || !st.overlay;
-    var durChips = [25, 45, 60].map(function (m) { return '<button type="button" class="v24-dur' + (!Foc.custom && dur === m ? ' on' : '') + '" data-foc="dur" data-m="' + m + '" aria-pressed="' + (!Foc.custom && dur === m ? 'true' : 'false') + '">' + m + '</button>'; }).join('') +
+    var durChips = [25, 45, 60].map(function (m) { var hit = !Foc.custom && sec === m * 60; return '<button type="button" class="v24-dur' + (hit ? ' on' : '') + '" data-foc="dur" data-m="' + m + '" aria-pressed="' + (hit ? 'true' : 'false') + '">' + m + ' min</button>'; }).join('') +
       '<button type="button" class="v24-dur' + (Foc.custom ? ' on' : '') + '" data-foc="dur-custom" aria-pressed="' + (Foc.custom ? 'true' : 'false') + '">Custom</button>';
-    var custom = Foc.custom ? '<div class="v24-custom"><input id="v24fCustomMin" type="number" min="5" max="180" inputmode="numeric" value="' + dur + '" aria-label="Custom minutes"><button type="button" class="v24-chip on" data-foc="custom-set">Set ' + dur + ' min</button></div>' : '';
+    var custom = Foc.custom ? '<div class="v24-custom v25-duration"><label>Hours<input id="v24fCustomH" type="number" min="0" max="168" step="1" inputmode="numeric" value="' + hh + '" aria-label="Custom hours"></label><label>Minutes<input id="v24fCustomM" type="number" min="0" max="59" step="1" inputmode="numeric" value="' + mm + '" aria-label="Custom minutes"></label><label>Seconds<input id="v24fCustomS" type="number" min="0" max="59" step="1" inputmode="numeric" value="' + ss + '" aria-label="Custom seconds"></label><button type="button" class="v24-chip on" data-foc="custom-set">Apply duration</button><small>From 1 second up to 7 days.</small></div>' : '';
     var chips = apps.length ? apps.slice(0, 9).map(function (a) { return '<span class="v24-appchip"><i style="width:9px;height:9px;border-radius:50%;background:' + appColor(a.label) + ';display:inline-block" aria-hidden="true"></i>' + esc(a.label) + '</span>'; }).join('') + (apps.length > 9 ? '<span class="v24-appchip">+' + (apps.length - 9) + ' more</span>' : '')
       : '<p class="hint">No apps chosen yet. Tap Edit and pick the apps you want to stay away from during focus.</p>';
     var hint = need ? 'Allow usage access and display over other apps above to turn Focus on.'
@@ -771,9 +774,10 @@
       : 'The block starts as soon as you tap Start focus.';
     return '<h3>Focus</h3><p class="fsub">Choose what to block, then stay with one thing. A session keeps running even if you close Thrive.</p>' +
       (need ? focusPermsHtml(st) : '') +
-      '<div class="v24-ring">' + focusRing('v24fRingVal', 1) + '<div class="v24-ring-c"><b id="v24fTime">' + mmss(dur * 60) + '</b><span>' + apps.length + ' app' + (apps.length === 1 ? '' : 's') + ' · ' + (strict ? 'Strict' : 'Gentle') + ' mode</span></div></div>' +
+      '<div class="v24-ring">' + focusRing('v24fRingVal', 1) + '<div class="v24-ring-c"><b id="v24fTime">' + mmss(sec) + '</b><span>' + apps.length + ' app' + (apps.length === 1 ? '' : 's') + ' · ' + (strict ? 'Strict' : 'Gentle') + ' mode</span></div></div>' +
       '<div class="v24-durs" role="group" aria-label="Session length">' + durChips + '</div>' + custom +
       '<div class="v24-apps"><div class="v24-apps-head"><b>Apps to block</b><button type="button" data-foc="pick" aria-label="Edit apps to block">Edit</button></div><div class="v24-appchips">' + chips + '</div></div>' +
+      '<div class="v24-switchrow"><span class="txt"><b>Daily push-up unlock</b><small>When you open a selected app, the camera checks 10 push-ups. After verification, selected apps can open for the rest of today. Video is processed on this device.</small></span><button type="button" class="v24-toggle" role="switch" aria-checked="' + (fx.pushupGate ? 'true' : 'false') + '" aria-label="Daily push-up unlock" data-foc="pushupGate"></button></div>' +
       '<div class="v24-switchrow"><span class="txt"><b>Strict mode</b><small>No breaks during a session. In gentle mode you get two 5-minute breaks, each after a 10-second wait.</small></span><button type="button" class="v24-toggle" role="switch" aria-checked="' + (strict ? 'true' : 'false') + '" aria-label="Strict mode" data-foc="strict"></button></div>' +
       '<button type="button" class="v24-start" data-foc="start"' + (need || !apps.length || Foc.busy ? ' disabled' : '') + '>' + (Foc.busy ? 'Starting…' : '▶ Start focus') + '</button>' +
       '<p class="v24-running-note" style="margin-top:-4px">' + esc(hint) + '</p>' +
@@ -781,7 +785,7 @@
   }
   function focusRunningHtml(st) {
     var now = Date.now();
-    var total = Math.max(60000, num(st.durationMin || 45) * 60000);
+    var total = Math.max(1000, num(st.durationSec || (num(st.durationMin || 45) * 60)) * 1000);
     var remain = Math.max(0, num(st.endsAt) - now);
     var frac = clamp(remain / total, 0, 1);
     var strict = !!st.strict, apps = Array.isArray(st.apps) ? st.apps : [];
@@ -790,7 +794,7 @@
     var endsAt = new Date(num(st.endsAt));
     var endsTxt = isNaN(endsAt.getTime()) ? '—' : pad2(endsAt.getHours()) + ':' + pad2(endsAt.getMinutes());
     return '<h3>' + (breakActive ? 'Break in progress' : 'Focusing') + '</h3><p class="fsub">' + (breakActive ? 'Blocked apps are open for your break. The block comes back when the break ends.' : 'Stay with what you started. The block lifts when the timer reaches zero.') + '</p>' +
-      '<div class="v24-ring">' + focusRing('v24fRingVal', frac) + '<div class="v24-ring-c"><b id="v24fTime">' + mmss(remain / 1000) + '</b><span>' + (breakActive ? 'break · blocked again in ' + mmss((num(st.breakUntil) - now) / 1000) : 'left of ' + num(st.durationMin || 45) + ' minutes') + '</span></div></div>' +
+      '<div class="v24-ring">' + focusRing('v24fRingVal', frac) + '<div class="v24-ring-c"><b id="v24fTime">' + mmss(remain / 1000) + '</b><span>' + (breakActive ? 'break · blocked again in ' + mmss((num(st.breakUntil) - now) / 1000) : 'left of ' + mmss(total / 1000) + ' session') + '</span></div></div>' +
       '<div class="v24-gauges"><div><b>' + apps.length + '</b><span>apps blocked</span></div><div><b>' + (strict ? 'Off' : breaksLeft) + '</b><span>' + (strict ? 'breaks in strict mode' : 'breaks left') + '</span></div><div><b>' + endsTxt + '</b><span>ends at</span></div></div>' +
       '<p class="v24-running-note">' + (strict ? 'Strict mode is on: no breaks until the timer ends. ' : 'Gentle mode: ' + breaksLeft + ' five-minute break' + (breaksLeft === 1 ? '' : 's') + ' left this session, each after a 10-second wait. ') + 'Keep Thrive installed — the block keeps working while you are in other apps.</p>' +
       '<button type="button" class="v24-start end" data-foc="end"' + (Foc.busy ? ' disabled' : '') + '>' + (Foc.busy ? 'Ending…' : 'End session') + '</button>' +
@@ -822,7 +826,7 @@
       if (st.running && !Foc.ending) { Foc.ending = true; refreshFocus(true).then(function () { Foc.ending = false; }); }
       return;
     }
-    var remain = Math.max(0, num(st.endsAt) - now), total = Math.max(60000, num(st.durationMin || 45) * 60000);
+    var remain = Math.max(0, num(st.endsAt) - now), total = Math.max(1000, num(st.durationSec || (num(st.durationMin || 45) * 60)) * 1000);
     var tm = $('#v24fTime'); if (tm) tm.textContent = mmss(remain / 1000);
     var ring = $('#v24fRingVal');
     if (ring) { ring.setAttribute('stroke-dashoffset', (RING_C * (1 - clamp(remain / total, 0, 1))).toFixed(1)); }
@@ -848,11 +852,11 @@
     var fx = focusPrefs(), apps = fx.apps, st = Foc.status || {};
     if (!st.usageAccess || !st.overlay) { say('Allow usage access and display over other apps first.'); return; }
     if (!apps.length) { say('Choose at least one app to block.'); return; }
-    var minutes = clamp(Math.round(num(fx.duration) || 45), 5, 180);
+    var seconds = clamp(Math.round(num(fx.durationSec) || 2700), 1, 604800);
     var labels = {}; apps.forEach(function (a) { labels[a.pkg] = a.label; });
     Foc.busy = true; Foc.error = ''; paintFocus();
     Promise.resolve().then(function () {
-      return window.ThriveFocus.start({ minutes: minutes, strict: !!fx.strict, apps: apps.map(function (a) { return a.pkg; }), labels: labels });
+      return window.ThriveFocus.start({ seconds: seconds, strict: !!fx.strict, pushupGate: !!fx.pushupGate, apps: apps.map(function (a) { return a.pkg; }), labels: labels });
     }).then(function (res) {
       if (res && typeof res === 'object') { Foc.status = res; Foc.checked = true; mergeFocusHistory(res); }
       Foc.busy = false; say('Focus session started.');
@@ -1078,13 +1082,17 @@
   function handleFocusClick(b) {
     var act = b.dataset.foc, fx = focusPrefs();
     if (act === 'refresh') { Foc.checked = false; Foc.error = ''; paintFocus(); refreshFocus(false); return; }
-    if (act === 'dur') { Foc.custom = false; fx.duration = clamp(Math.round(num(b.dataset.m) || 45), 5, 180); save(); paintFocus(); return; }
-    if (act === 'dur-custom') { Foc.custom = true; paintFocus(); var ci = $('#v24fCustomMin'); if (ci) { try { ci.focus(); ci.select(); } catch (_) {} } return; }
+    if (act === 'dur') { Foc.custom = false; fx.durationSec = clamp(Math.round(num(b.dataset.m) || 45) * 60, 1, 604800); fx.duration = Math.ceil(fx.durationSec / 60); save(); paintFocus(); return; }
+    if (act === 'dur-custom') { Foc.custom = true; paintFocus(); var ci = $('#v24fCustomH'); if (ci) { try { ci.focus(); ci.select(); } catch (_) {} } return; }
     if (act === 'custom-set') {
-      var inp = $('#v24fCustomMin'), v = Math.round(num(inp && inp.value));
-      if (!(v >= 5 && v <= 180)) { say('Choose between 5 and 180 minutes.'); return; }
-      fx.duration = v; Foc.custom = false; save(); paintFocus(); return;
+      var hi = Math.max(0, Math.floor(num($('#v24fCustomH') && $('#v24fCustomH').value)));
+      var mi = Math.max(0, Math.min(59, Math.floor(num($('#v24fCustomM') && $('#v24fCustomM').value))));
+      var si = Math.max(0, Math.min(59, Math.floor(num($('#v24fCustomS') && $('#v24fCustomS').value))));
+      var total = hi * 3600 + mi * 60 + si;
+      if (!(total >= 1 && total <= 604800)) { say('Choose a duration from 1 second up to 168 hours.'); return; }
+      fx.durationSec = total; fx.duration = Math.ceil(total / 60); Foc.custom = false; save(); paintFocus(); return;
     }
+    if (act === 'pushupGate') { fx.pushupGate = !fx.pushupGate; save(); paintFocus(); return; }
     if (act === 'strict') { fx.strict = !fx.strict; save(); paintFocus(); return; }
     if (act === 'pick') { openAppPicker(); return; }
     if (act === 'perm') { openFocusPermission(b.dataset.which); return; }
@@ -1146,7 +1154,7 @@
   });
   document.addEventListener('keydown', function (e) {
     var t = e.target;
-    if (e.key === 'Enter' && t && t.id === 'v24fCustomMin') {
+    if (e.key === 'Enter' && t && /^v24fCustom[HMS]$/.test(t.id)) {
       e.preventDefault(); var btn = $('[data-foc="custom-set"]'); if (btn) handleFocusClick(btn); return;
     }
     if (e.key === 'Escape' && activeSheet) { e.preventDefault(); closeSheet(); }
