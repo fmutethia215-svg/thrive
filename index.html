@@ -100,13 +100,14 @@ html{color-scheme:light}body{overflow-x:hidden;-webkit-text-size-adjust:100%;tex
 </style>
 <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://wwxdfbdynvoqlaamxwdw.supabase.co" crossorigin>
-<link rel="stylesheet" href="v23.css"><link rel="stylesheet" href="v24.css"></head><body>
+<link rel="stylesheet" href="v23.css"><link rel="stylesheet" href="v24.css">
+</head><body>
 <div id="auth" class="authwrap"><div class="auth"><div class="logo">thrive<b>.</b></div><p class="eyebrow">YOUR PERSONAL GROWTH SPACE</p><h1 id="authTitle">Welcome back</h1><p class="sub" id="authSub">Log in to continue your plan.</p><div class="notice" style="margin:14px 0">Thrive cloud accounts are configured. Create an account, verify your email, and sign in to sync your records across devices. An internet connection is needed for account access and cloud sync.</div>
 <div class="tabs"><button id="loginTab" class="active" onclick="authMode('login')">Log in</button><button id="signupTab" onclick="authMode('signup')">Create account</button></div>
 <form id="authForm"><div class="field" id="nameField" style="display:none"><label>Your name</label><input id="name" placeholder="Name"></div><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username" placeholder="you@example.com"></div><div class="field" id="passwordField"><label>Password</label><input id="password" type="password" minlength="6" autocomplete="current-password"></div><div class="field hidden" id="newPasswordField"><label>New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password"></div><button id="authButton" style="width:100%">Log in</button></form>
 <div class="row" style="margin-top:10px"><button class="line" id="forgotButton" type="button" onclick="authMode('forgot')">Forgot password?</button><button class="line hidden" id="backButton" type="button" onclick="authMode('login')">Back to login</button></div>
 <p class="muted small" id="authFoot">Cloud mode is configured for your Thrive account. Verify your email before signing in. If cloud services are temporarily unavailable, your current device cache is preserved.</p></div></div>
-<div id="app" class="hidden"><header class="top"><div class="logo">thrive<b>.</b></div><div class="row" style="max-width:450px;align-items:center"><span id="hello" class="muted small"></span><span id="sync" class="muted small"></span><button class="alt" onclick="exportData()">Export backup</button><button class="line" onclick="logout()">Log out</button></div></header><div class="shell"><aside class="side"><nav id="nav" class="nav"><button data-page="dashboard" class="active">☀ Today</button><button data-page="journal">✎ Journal</button><button data-page="progress">↗ Progress</button><button data-page="workout">✚ Workouts</button><button data-page="health">♡ Health</button><button data-page="finance">$ Finances</button><button data-page="growth">✦ Growth Lab</button><button data-page="settings">⚙ Settings</button></nav></aside><main id="main"></main></div><div class="foot">Thrive · small steps, repeated consistently.</div></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="app" class="hidden"><header class="top"><div class="logo">thrive<b>.</b></div><div class="row" style="max-width:450px;align-items:center"><span id="hello" class="muted small"></span><span id="sync" class="muted small"></span><button class="alt" onclick="exportData()">Export backup</button><button class="line" onclick="logout()">Log out</button></div></header><div class="shell"><aside class="side"><nav id="nav" class="nav"><button data-page="dashboard" class="active">☀ Today</button><button data-page="calendar">▦ Calendar</button><button data-page="journal">✎ Journal</button><button data-page="progress">↗ Progress</button><button data-page="workout">✚ Workouts</button><button data-page="health">♡ Health</button><button data-page="finance">$ Finances</button><button data-page="growth">✦ Growth Lab</button><button data-page="settings">⚙ Settings</button></nav></aside><main id="main"></main></div><div class="foot">Thrive · small steps, repeated consistently.</div></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],pad=n=>String(n).padStart(2,'0'),today=()=>{let d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},month=d=>(d||today()).slice(0,7),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -270,14 +271,13 @@ function aiSys(){let top=ranked().slice(0,3).map(t=>t.title).join('; ');return `
 async function aiSend(){let i=$('#aiin'),t=i.value.trim();if(!t)return;i.value='';aiPush('me',t);let l=aiLocal(t);if(l){aiPush('ai',l);return}let k=aiKey();if(!k){aiPush('ai','For open questions, add an AI key in Settings (Gemini, OpenAI, Claude, Groq and more), then ask again. I can still add tasks, show your plan and summarise your week.');return}let ms=[];aiH.slice(-8).forEach(m=>{let ro=m.r==='me'?'user':'assistant';if(ms.length&&ms[ms.length-1].role===ro)ms[ms.length-1].content+='\n'+m.t;else ms.push({role:ro,content:m.t})});while(ms.length&&ms[0].role!=='user')ms.shift();aiPush('ai','Thinking…');try{let a=await aiCall(ms,k);aiH.pop();aiPush('ai',a)}catch(e){aiH.pop();aiPush('ai','Could not reach the AI: '+e.message)}}
 
 /* ===== v5: multi-provider AI (Gemini free, Groq free, Claude) ===== */
-const AIP={gemini:['Google Gemini (free)','gemini-3.5-flash-lite','https://aistudio.google.com/apikey'],groq:['Groq','openai/gpt-oss-20b','https://console.groq.com/keys'],claude:['Claude (paid)','claude-haiku-5-5','https://console.anthropic.com']};
+const AIP={gemini:['Google Gemini (free)','gemini-flash-latest','https://aistudio.google.com/apikey'],groq:['Groq (free)','llama-3.3-70b-versatile','https://console.groq.com/keys'],claude:['Claude (paid)','claude-sonnet-5-5','https://console.anthropic.com']};
 /* v22.1 build marker: shown in Settings so an old cached copy is easy to spot. */
 window.THRIVE_BUILD='25.0.0';
 /* v22: keys lose spaces, line breaks and invisible characters; Gemini falls back through current models. */
 const aiClean=s=>String(s==null?'':s).replace(/[\s\u00A0\u180E\u200B-\u200F\u2028\u2029\u2060\uFEFF]/g,'');
 try{for(let i=localStorage.length-1;i>=0;i--){const n=localStorage.key(i);if(n&&n.indexOf('thrive_ai_key_')===0){const v=localStorage.getItem(n)||'',c=aiClean(v);if(c!==v){if(c)localStorage.setItem(n,c);else localStorage.removeItem(n)}}}}catch(_){}
-const GEMINI_CHAIN=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-flash-latest'];
-try{const oldModel=localStorage.getItem('thrive_ai_model');if(oldModel==='gemini-3.6-flash')localStorage.setItem('thrive_ai_model','gemini-3.5-flash-lite');if(oldModel==='llama-3.1-8b-instant'||oldModel==='llama-3.3-70b-versatile')localStorage.setItem('thrive_ai_model','openai/gpt-oss-20b');if(oldModel==='claude-sonnet-5-5')localStorage.setItem('thrive_ai_model','claude-haiku-5-5')}catch(_){}
+const GEMINI_CHAIN=['gemini-flash-latest'];
 const aiProv=()=>localStorage.getItem('thrive_ai_prov')||'gemini';
 /* A key typed in Settings works straight away, even before Save is pressed. */
 function aiKey(){let lk=aiClean(localStorage.getItem('thrive_ai_key_'+aiProv()));if(!lk){const f=typeof document!=='undefined'&&document.querySelector('#aik');if(f){lk=aiClean(f.value);if(lk){try{localStorage.setItem('thrive_ai_key_'+aiProv(),lk)}catch(_){}}}}return cloudMode&&supabaseClient&&!lk?'__THRIVE_SERVER__':lk}
@@ -1110,7 +1110,7 @@ function more(){const m=document.createElement('div');m.id='v9-more';m.innerHTML
  m.onclick=e=>{const b=e.target.closest('button');m.remove();if(b)go(b.dataset.p)};document.body.appendChild(m)}
 const nb=$$a('#nav button').find(b=>b.dataset.page==='workout');if(nb)nb.textContent='🏋 Exercise';
 new MutationObserver(tabbar).observe(document.body,{childList:true,subtree:false});tabbar();
-document.title='Thrive v21 | Personal Growth & Fitness';
+document.title='Thrive v25 | Personal Growth & Fitness';
 try{if(typeof exportHealthData==='function'&&typeof window.exportHealthData!=='function')window.exportHealthData=exportHealthData}catch(_){}
 })();
 </script>
@@ -1413,7 +1413,7 @@ function addNav(){const n=$('#nav');if(n&&!n.querySelector('[data-page=clock]'))
 addNav();
 const oldMore=document.body;new MutationObserver(()=>{const m=$('#v9-more>div');if(m&&!m.querySelector('[data-p=clock]')){m.insertAdjacentHTML('afterbegin','<button type="button" data-p="clock">⏰ Clock</button>')}
  const t=$('#v9-tabbar');}).observe(oldMore,{childList:true});
-document.title='Thrive v21 | Personal Growth & Fitness';
+document.title='Thrive v25 | Personal Growth & Fitness';
 // v10.1 compatibility patch: 12-hour clock/alarm UI, hour-minute-second timer, generic BLE discovery with honest data capability reporting.
 })();
 </script>
@@ -1446,13 +1446,13 @@ const EDITIONS={KE:'Kenya',UG:'Uganda',TZ:'Tanzania',ET:'Ethiopia',NG:'Nigeria',
 const edOf=n=>EDITIONS[n&&n.edition]?n.edition:'KE';
 const edParam=n=>{const c=edOf(n);return 'hl=en-'+c+'&gl='+c+'&ceid='+c+':en'};
 const newsVia=()=>{try{return localStorage.getItem('thrive_news_via')||''}catch{return ''}};
-const newsKey=()=>{const n=ncfg();return today()+'|'+n.topics.join(',')+'|'+n.region+'|'+edOf(n)+'|'+n.count+'|'+n.style};
+const newsKey=()=>{const n=ncfg();return 'v25|'+n.topics.join(',')+'|'+n.region+'|'+edOf(n)+'|'+n.count};
 try{window.newsKey=newsKey;window.newsNcfg=ncfg}catch(_){}
-const readNews=()=>{try{return JSON.parse(localStorage.getItem('thrive_news')||'null')}catch{return null}};
+const readNews=()=>{try{const c=JSON.parse(localStorage.getItem('thrive_news')||'null');if(!c||!Array.isArray(c.items))return c;const n=ncfg();const old=String(c.key||'').split('|');if(/^\d{4}-\d{2}-\d{2}$/.test(old[0])&&old[1]===n.topics.join(',')&&old[2]===n.region&&old[3]===edOf(n)&&Number(old[4])===Number(n.count)){c.key=newsKey();c.provider='rss';c.text=c.items.map(i=>'- '+i.t).join('\n');}return c}catch{return null}};
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
 function gnLinks(){const n=ncfg();return `<p class="muted small">Open in Google News: ${n.topics.map(t=>`<a href="https://news.google.com/search?q=${encodeURIComponent((t==='Top stories'&&n.region?'':t)+(n.region?' '+n.region:''))}&${edParam(n)}" target="_blank" rel="noopener">${X(t)}</a>`).join(' · ')}</p>`}
 const tv18Ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';return new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
-function tv18NewsList(c){return `<ol class="tv18-news">${c.items.map(i=>`<li><a href="${X(safeUrl(i.u))}" target="_blank" rel="noopener noreferrer">${X(i.t)}</a><small>${i.top?'<span class="tv18-hot">Top story</span>':''}<span>${X(i.s||'')}${i.s&&i.at?' · ':''}${i.at?tv18Ago(i.at):''}</span></small></li>`).join('')}</ol><p class="muted small">Most-read stories first, then the newest · checked ${tv18Ago(c.ts)}</p><div class="row"><button class="line" onclick="v102.news(true)">↻ Refresh headlines</button>${aiOn()?'<button class="line" onclick="v102.summarizeNews()">✦ Summarize with AI</button>':''}</div>`}
+function tv18NewsList(c){return `<ol class="tv18-news">${c.items.map(i=>`<li><a href="${X(safeUrl(i.u))}" target="_blank" rel="noopener noreferrer">${X(i.t)}</a><small>${i.top?'<span class="tv18-hot">Top story</span>':''}<span>${X(i.s||'')}${i.s&&i.at?' · ':''}${i.at?tv18Ago(i.at):''}</span></small></li>`).join('')}</ol><p class="muted small">${Date.now()-c.ts>30*60*1000?'Saved headlines · ':'Latest available headlines · '}checked ${tv18Ago(c.ts)}</p>${c.summary?`<div class="v25-news-summary"><b>AI summary of these headlines</b><p>${X(c.summary)}</p></div>`:''}<div class="row"><button class="line" onclick="v102.news(true)">↻ Refresh headlines</button>${aiOn()?'<button class="line" onclick="v102.summarizeNews()">✦ Summarize with AI</button>':''}</div>` }
 function newsHtml(msg){const n=ncfg(),c=readNews(),head=`<p class="muted small">${X(n.topics.join(' · '))}${n.region?' in '+X(n.region):''} · ${X(EDITIONS[edOf(n)])} edition · <a href="#" onclick="go('settings');return false">Change topics</a></p>`;
  if(msg)return head+`<p class="muted">${X(msg)}</p><div class="row"><button class="line" onclick="v102.news(true)">↻ Refresh headlines</button><button class="line" onclick="go('settings')">News settings</button></div>`+gnLinks();
  if(c&&c.key===newsKey()&&c.provider!=='ai'&&Array.isArray(c.items)&&c.items.length)return head+tv18NewsList(c);if(c&&c.key===newsKey()){const items=String(c.text||'').split('\n').map(l=>l.replace(/^[\s\-•*\d.)]+/,'').trim()).filter(l=>l.length>10);return head+`<ul class="news">${items.map(i=>`<li>${X(i)}</li>`).join('')}</ul><p class="muted small">${c.provider==='ai'?'AI summary based on current RSS headlines':'Latest Google News RSS headlines'} · ${new Date(c.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}. Sources: ${(c.sources||[]).slice(0,5).map(s=>`<a href="${X(safeUrl(s.u))}" target="_blank" rel="noopener noreferrer">${X(s.t)}</a>`).join(' · ')}</p><div class="row"><button class="line" onclick="v102.news(true)">↻ Refresh headlines</button>${aiOn()?'<button class="line" onclick="v102.summarizeNews()">✦ Summarize with AI</button>':''}</div>`}
@@ -1461,15 +1461,23 @@ function paintNews(msg){const el=$('#newsbox');if(el)el.innerHTML=newsHtml(msg)}
 // v21: headlines come through Thrive's own Supabase Edge Function (thrive-news), so no outside
 // feed service sees what you read. Until that function is deployed, one public service is used
 // and Settings says so.
-async function newsFeed(url,signal,bust){
- try{const c=typeof getConfig==='function'?getConfig():{},base=String(c.url||(typeof SB_URL!=='undefined'?SB_URL:'')).replace(/\/+$/,''),key=c.key||(typeof SB_KEY!=='undefined'?SB_KEY:'');
-  if(base&&key){let tok=key;try{const s=typeof supabaseClient!=='undefined'&&supabaseClient?(await supabaseClient.auth.getSession()).data.session:null;if(s&&s.access_token)tok=s.access_token}catch{}
-   const r=await fetch(base+'/functions/v1/thrive-news',{method:'POST',signal,cache:'no-store',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+tok},body:JSON.stringify({url})});
-   if(r.ok){const j=await r.json();if(Array.isArray(j.items)){try{localStorage.setItem('thrive_news_via','own')}catch{}return j.items}}}
- }catch(e){if(e&&e.name==='AbortError')throw e}
- const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url+(bust?'&tv='+bust:'')),{signal,cache:'no-store'});if(!r.ok)throw Error('RSS service returned HTTP '+r.status);
- const j=await r.json();if(j.status!=='ok'||!Array.isArray(j.items))throw Error(j.message||'No headlines returned');try{localStorage.setItem('thrive_news_via','public')}catch{}return j.items}
-async function fetchRssNews(){const n=ncfg(),ed=edParam(n),reg=String(n.region||'').trim(),SEC={'Top stories':'','World':'WORLD','Business':'BUSINESS','Technology':'TECHNOLOGY','Sports':'SPORTS','Health':'HEALTH','Science':'SCIENCE'},feeds=[],extra=[];
+const newsTimedFetch=async (url,opts,limit)=>{
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),limit);
+ try {const r=await fetch(url,{...opts,signal:ctl.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(tm);}
+};
+let ownNewsUntil=0;
+async function newsFeed(url){
+ const c=typeof getConfig==='function'?getConfig():{},base=String(c.url||(typeof SB_URL!=='undefined'?SB_URL:'')).replace(/\/+$/,''),key=c.key||(typeof SB_KEY!=='undefined'?SB_KEY:'');
+ if(base&&key&&Date.now()>=ownNewsUntil){
+  try{const j=await newsTimedFetch(base+'/functions/v1/thrive-news',{method:'POST',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+key},body:JSON.stringify({url})},5500);
+   if(Array.isArray(j.items)&&j.items.length){localStorage.setItem('thrive_news_via','own');return j.items;}
+  }catch(e){ownNewsUntil=Date.now()+60*1000;}
+ }
+ const j=await newsTimedFetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url),{},4500);
+ if(j.status!=='ok'||!Array.isArray(j.items)||!j.items.length)throw Error(j.message||'No headlines returned');
+ try{localStorage.setItem('thrive_news_via','public')}catch{}return j.items;
+}
+async function fetchRssNews(requestKey){const n={...ncfg(),topics:[...ncfg().topics]},ed=edParam(n),reg=String(n.region||'').trim(),SEC={'Top stories':'','World':'WORLD','Business':'BUSINESS','Technology':'TECHNOLOGY','Sports':'SPORTS','Health':'HEALTH','Science':'SCIENCE'},feeds=[],extra=[];
  const q=x=>/\s/.test(x)?'"'+x.replace(/"/g,'')+'"':x,search=s=>'https://news.google.com/rss/search?q='+encodeURIComponent(s+' when:1d')+'&'+ed;
  (n.topics.length?n.topics:['Top stories']).forEach(t=>{
   // A place narrows every topic: "topic AND place" (Google News joins words with AND).
@@ -1478,11 +1486,9 @@ async function fetchRssNews(){const n=ncfg(),ed=edParam(n),reg=String(n.region||
   else if(Object.prototype.hasOwnProperty.call(SEC,t)){const s=SEC[t];feeds.push({u:s?'https://news.google.com/rss/headlines/section/topic/'+s+'?'+ed:'https://news.google.com/rss?'+ed,cur:true})}
   else extra.push(t)});
  if(extra.length)feeds.push({u:search(extra.map(q).join(' OR ')),cur:false});
- const list=feeds.slice(0,6),slot=Math.floor(Date.now()/(15*60*1000));
- const get=async(f,bust)=>{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6500);try{return await newsFeed(f.u,ctl.signal,bust?slot:0)}finally{clearTimeout(tm)}};
- const res=(await Promise.allSettled(list.map(f=>get(f,true)))).map((r,i)=>({f:list[i],items:r.status==='fulfilled'?r.value:[]}));
+ const list=feeds.slice(0,6);
+ const res=(await Promise.allSettled(list.map(f=>newsFeed(f.u)))).map((r,i)=>({f:list[i],items:r.status==='fulfilled'?r.value:[]}));
  if(reg&&!res.some(x=>x.items.length))throw Error('No recent headlines mention '+reg+'. Try a bigger place or clear it in Settings.');
- if(!res.some(x=>x.items.length))throw Error('News feeds did not respond within 6.5 seconds. Showing saved headlines when available.');
  const when=s=>{const v=String(s||'').trim();if(!v)return NaN;return Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(v)?v.replace(' ','T')+'Z':v)};
  const now=Date.now(),map=new Map();
  res.forEach(({f,items})=>items.forEach((i,pos)=>{const raw=String(i.title||'').replace(/\s+/g,' ').trim();if(!raw)return;const cut=raw.lastIndexOf(' - '),t=cut>20?raw.slice(0,cut):raw,s=cut>20?raw.slice(cut+3):String(i.author||'');const key=t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,70);const at=when(i.pubDate),rank=1-pos/Math.max(items.length,1),pop=f.cur?rank:0.4*rank,o=map.get(key);if(o){o.hits++;o.pop=Math.max(o.pop,pop);if(f.cur&&pos<3)o.top=true;return}map.set(key,{t,s,u:safeUrl(i.link),at:Number.isFinite(at)?at:0,pop,hits:1,top:!!f.cur&&pos<3})}));
@@ -1493,27 +1499,40 @@ async function fetchRssNews(){const n=ncfg(),ed=edParam(n),reg=String(n.region||
  pick.sort((a,b)=>b.score-a.score);
  const fresh=pick.slice(0,n.count),items=fresh.map(({t,s,u,at,top})=>({t,s,u,at,top}));
  const sources=items.map(i=>({u:i.u,t:i.s||'News source'})),text=items.map(i=>'- '+i.t).join('\n');
- const data={key:newsKey(),ts:Date.now(),text,sources,items,provider:'rss'};try{localStorage.setItem('thrive_news',JSON.stringify(data))}catch{}return{data,items:fresh}}
-let newsFlight=null;
+ const data={key:requestKey,ts:Date.now(),text,sources,items,provider:'rss'};return {data,items:fresh}}
+let newsPending=null,newsSequence=0,summaryPending=false,newsFailedKey="",newsFailedAt=0;
 async function newsFetch(manual){
- if(newsFlight)return newsFlight;
- const initial=readNews(),usable=initial&&initial.key===newsKey()&&((Array.isArray(initial.items)&&initial.items.length)||String(initial.text||'').trim());
- const box=$('#newsbox');
- if(usable){paintNews();if(manual&&box)box.insertAdjacentHTML('afterbegin','<p id="tv18RefreshState" class="muted small">Refreshing headlines…</p>')}
- else if(box)box.innerHTML='<p class="muted">Loading the latest headlines…</p>';
- newsFlight=(async()=>{
-  try{const r=await fetchRssNews();paintNews();return r.data}
-  catch(e){console.warn('RSS news failed',e);const c=readNews();if(c&&c.key===newsKey()&&((Array.isArray(c.items)&&c.items.length)||String(c.text||'').trim())){paintNews();if(manual)msg('Could not refresh just now. Showing the saved headlines.');return c}paintNews('News could not load right now. Check your internet connection and try again.');return null}
+ const key=newsKey(),c=readNews(),box=$('#newsbox');
+ if(newsPending&&newsPending.key===key)return newsPending.promise;
+ if(!manual&&newsFailedKey===key&&Date.now()-newsFailedAt<60000)return c;
+ if(window.ThriveOnline===false||!navigator.onLine){if(c&&c.key===key){paintNews();return c;}paintNews('You are offline. Connect to load headlines.');return null;}
+ const seq=++newsSequence;
+ if(box){if(c&&c.key===key&&Array.isArray(c.items)&&c.items.length){paintNews();box.insertAdjacentHTML('beforeend','<p class="muted small">Refreshing headlines…</p>');}else box.innerHTML='<p class="muted">Loading latest headlines…</p>';}
+ const promise=(async()=>{
+  try{const r=await fetchRssNews(key);if(seq!==newsSequence||key!==newsKey())return null;localStorage.setItem('thrive_news',JSON.stringify(r.data));paintNews();return r.data;}
+  catch(e){console.warn('News refresh failed',e);newsFailedKey=key;newsFailedAt=Date.now();if(seq!==newsSequence||key!==newsKey())return null;const saved=readNews();if(saved&&saved.key===key&&Array.isArray(saved.items)&&saved.items.length){paintNews();if(manual)msg('Could not refresh. Showing the saved headlines.');return saved;}paintNews('Could not load headlines. Try refreshing or choose different news topics.');return null;}
+  finally{if(newsPending&&newsPending.seq===seq)newsPending=null;}
  })();
- try{return await newsFlight}finally{newsFlight=null}
+ newsPending={key,seq,promise};return promise;
 }
-async function summarizeNews(){const c=readNews();if(!c||!c.text){msg('Load headlines first.');return}if(!aiOn()){msg('Configure an AI provider in Settings → AI assistant to summarize the headlines.');return}const box=$('#newsbox');if(box)box.insertAdjacentHTML('beforeend','<p id="newsSummaryStatus" class="muted small">Summarizing headlines…</p>');try{const prompt='Summarize these current news headlines in concise, neutral language. Do not invent details beyond the headlines. If a headline is ambiguous, say so. Keep the same order and include no more than one sentence per story.\n\n'+c.text;const k=aiKey();const out=await aiCall([{role:'user',content:prompt}],k,'You are a careful news summarizer. Do not invent facts or present unverified details as certain.');const data={...c,text:String(out||'').trim()||c.text,provider:'ai',ts:Date.now()};localStorage.setItem('thrive_news',JSON.stringify(data));paintNews()}catch(e){const st=$('#newsSummaryStatus');if(st)st.textContent='Headlines are available, but AI summary failed: '+(e.message||'Check AI settings.')}}
-function autoNews(){const n=ncfg(),c=readNews(),fresh=c&&c.key===newsKey()&&(Array.isArray(c.items)||c.provider==='ai')&&(Date.now()-(c.ts||0)<30*60*1000);if(fresh){paintNews();return}if(!n.auto)return;newsFetch(false)}
+async function summarizeNews(){
+ if(summaryPending)return;const c=readNews();if(!c||!c.items||!c.items.length){msg('Load headlines first.');return;}
+ if(!aiOn()){msg('Configure an AI provider in Settings → AI assistant.');return;}
+ summaryPending=true;const box=$('#newsbox');if(box)box.insertAdjacentHTML('beforeend','<p id="newsSummaryStatus" class="muted small">Summarizing headlines…</p>');
+ try{
+  const prompt='Summarize these headlines neutrally in one short sentence per headline. Do not infer details not in the headlines.\n\n'+c.items.map(i=>i.t).join('\n');
+  const out=await aiCall([{role:'user',content:prompt}],aiKey(),'You are a careful news summarizer.',{fast:true,max:500});
+  const current=readNews();if(!current||current.key!==c.key||current.ts!==c.ts)return;
+  current.summary=String(out||'').trim();localStorage.setItem('thrive_news',JSON.stringify(current));paintNews();
+ }catch(e){const st=$('#newsSummaryStatus');if(st)st.textContent='Summary unavailable: '+(e.message||'Check AI settings.');}
+ finally{summaryPending=false;}
+}
+function autoNews(){const n=ncfg(),c=readNews(),fresh=c&&c.key===newsKey()&&Array.isArray(c.items)&&c.items.length&&Date.now()-(c.ts||0)<30*60*1000;if(fresh){paintNews();return;}if(!n.auto)return;newsFetch(false);}
 /* ---------- settings: weather location + news topics ---------- */
 let found=[];
 function setHtml(){const n=ncfg(),l=cfg().loc;
  const custom=n.topics.filter(t=>!TOPICS.includes(t));
- return `<section class="card s12" id="newsset"><h2>📰 News & ☁️ Weather</h2><p class="muted small">Choose what the Today page shows. News comes from Google News: the most-read stories of the last 24 hours come first.</p>
+ return `<section class="card s12" id="newsset"><h2>📰 News & ☁️ Weather</h2><p class="muted small">Choose what the Today page shows. News comes from Google News. Recent stories and prominent feed results appear first.</p>
  <div class="field"><label>Weather location${l?': <b>'+X(l.name)+'</b>':''}</label><div class="row"><input id="v102city" placeholder="Search a city, e.g. Nairobi" aria-label="City"><button class="alt" style="flex:0" onclick="v102.search()">Search</button><button class="line" onclick="v102.geo()">📍 Use my location</button></div><div id="v102res" class="row" style="flex-wrap:wrap;margin-top:6px"></div></div>
  <p><b>News topics</b> <span class="muted small">(tap to turn on or off)</span></p><div class="chips">${[...TOPICS,...custom].map(t=>`<button type="button" class="chip ${n.topics.includes(t)?'on':''}" data-t="${X(t)}" onclick="v102.topic(this.dataset.t)">${X(t)}</button>`).join('')}</div>
  <div class="row"><div class="field"><label>Add your own topic</label><input id="v102topic" placeholder="e.g. Premier League, Python, farming"></div><button class="alt" style="flex:0" onclick="v102.addTopic()">Add</button></div>
@@ -1672,13 +1691,10 @@ const ok=()=>typeof db!=='undefined'&&db;
 const money=v=>formatMoney(v);
 
 /* ---------- online / offline ---------- */
-function netInit(){const row=$('#app .top .row');if(!row||$('#netpill'))return;row.insertAdjacentHTML('afterbegin','<span id="netpill" class="pill" role="status" aria-live="polite">Checking connection…</span>');netPaint()}
-let netCheckSeq=0;
-async function netPaint(){const p=$('#netpill');if(!p)return;const seq=++netCheckSeq;let on=navigator.onLine;try{if(window.ThriveNativeNetwork&&typeof window.ThriveNativeNetwork.status==='function')on=await window.ThriveNativeNetwork.status()}catch(e){console.warn('Native network status unavailable',e)}if(seq!==netCheckSeq)return;p.textContent=on?'● Online':'● Offline · saved on this device';p.classList.toggle('off',!on);p.title=on?'Internet connection available':'No validated internet connection; your changes keep saving on this device';p.setAttribute('aria-label',on?'Internet connection available':'Offline. Changes save on this device.')}
+function netInit(){const row=$('#app .top .row');if(!row||$('#netpill'))return;row.insertAdjacentHTML('afterbegin','<span id="netpill" class="pill">● Online</span>');netPaint()}
+function netPaint(){const p=$('#netpill');if(!p)return;const on=typeof window.ThriveOnline==='boolean'?window.ThriveOnline:navigator.onLine;p.textContent=on?'● Online':'● Offline · saved on this device';p.classList.toggle('off',!on)}
 addEventListener('online',()=>{netPaint();try{if(ok()){persist();msg('Back online. Syncing your data.')}}catch{}});
 addEventListener('offline',()=>{netPaint();try{msg('You are offline. Everything keeps saving on this device and syncs later.')}catch{}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)netPaint()});
-setInterval(()=>{if(!document.hidden)netPaint()},15000);
 
 /* ---------- more AI providers (+ automatic fallback) ---------- */
 const OAI={openai:'https://api.openai.com/v1/chat/completions',openrouter:'https://openrouter.ai/api/v1/chat/completions',mistral:'https://api.mistral.ai/v1/chat/completions',deepseek:'https://api.deepseek.com/chat/completions',groq:'https://api.groq.com/openai/v1/chat/completions'};
@@ -1692,7 +1708,7 @@ const aiBase=()=>(localStorage.getItem('thrive_ai_base')||'http://localhost:1143
 const provUrl=p=>p==='custom'?aiBase()+'/chat/completions':OAI[p];
 const jj=async r=>{try{return await r.json()}catch{return {}}};
 async function callProv(p,k,m,ms,sys,max){
- if(!navigator.onLine&&p!=='custom')throw Error('You are offline. AI needs internet. Your writing still saves on this device.');
+ if((window.ThriveOnline===false||!navigator.onLine)&&p!=='custom')throw Error('You are offline. AI needs internet. Your writing still saves on this device.');
  let r,j;
  try{
   if(p==='gemini'){const chain=[m,...GEMINI_CHAIN].filter((x,i,a)=>x&&a.indexOf(x)===i),tried=[];
@@ -1703,7 +1719,7 @@ async function callProv(p,k,m,ms,sys,max){
      if(r.ok){let note='';if(tried.length){note='('+tried.join(', ')+' is not available to your key.)';if(tried[0]===localStorage.getItem('thrive_ai_model')){if(gm===AIP.gemini[1])localStorage.removeItem('thrive_ai_model');else localStorage.setItem('thrive_ai_model',gm)}}window.thriveAiLast={p,m:gm,note};return ((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||'').join('')||'No text came back. Try rephrasing.'}
      em=(j.error&&j.error.message)||'';
      if(aiKeyBad(r.status,em))throw aiFail(r.status,em,p);
-     if(r.status===400&&!plain){plain=true;continue}
+     if(r.status===400&&!plain&&/thinking|generation.config|unknown field|unsupported parameter/i.test(em)){plain=true;continue}
      break}
     if(r.status===404||(r.status===400&&/model|not found|not supported|deprecat|retired|no longer|unavailable/i.test(em))){tried.push(gm);continue}
     throw aiFail(r.status,em,p)}
@@ -1720,7 +1736,7 @@ window.aiCall=async function(ms,k,so,opt){
  let p=aiProv();
  if(k==='__THRIVE_SERVER__'){try{return await window.thriveV19Server(ms,so,opt)}catch(se){if(opt&&opt.test)throw se;const alt=[p,...Object.keys(AIP)].find(x=>aiClean(localStorage.getItem('thrive_ai_key_'+x)));if(!alt)throw se;p=alt;k=aiClean(localStorage.getItem('thrive_ai_key_'+alt))}}
  const sys=so||aiSys(),max=(opt&&opt.max)||1200,fast=!!(opt&&opt.fast);
- const order=(opt&&opt.test)?[p]:[p,...Object.keys(AIP).filter(x=>x!==p&&aiClean(localStorage.getItem('thrive_ai_key_'+x)))];
+ const order=[p];
  let last;
  for(let i=0;i<order.length;i++){const q=order[i];
   try{return await callProv(q,i?aiClean(localStorage.getItem('thrive_ai_key_'+q)):k,window.thriveV19Model(q,(!i&&q===aiProv()&&localStorage.getItem('thrive_ai_model'))||AIP[q][1],fast),ms,sys,max)}
@@ -3428,9 +3444,9 @@ function isShort(ms,so){
  const last=(Array.isArray(ms)?ms:[]).filter(m=>m&&m.role==='user').pop(),c=String(last&&last.content||''),all=c+' '+String(so||'');
  if(/reply with ok|one short title|max(?:imum)? \d+ words|under \d+ words|in one sentence|one line|3 short|yes or no/i.test(all))return true;
  if(/\n\nTEXT:|Text to work on:|continue|expand|essay|story|letter|detailed|step by step|plan for|write (?:a|an|me)/i.test(c))return false;
- return c.length<=280&&(ms||[]).length<=3;
+ return c.length<=420;
 }
-const FAST={gemini:'gemini-3.5-flash-lite',claude:'claude-haiku-5-5',groq:'openai/gpt-oss-20b',openai:'gpt-4o-mini'};
+const FAST={gemini:'gemini-flash-lite-latest',claude:'claude-haiku-4-5',groq:'llama-3.1-8b-instant',openai:'gpt-4o-mini'};
 window.thriveV19Cur={};
 /* Quick model only when the person kept the provider's default model. */
 window.thriveV19Model=function(p,m,fast){try{const o=window.thriveV19Cur||{};if(fast&&!o.plain&&FAST[p]&&typeof AIP!=='undefined'&&AIP[p]&&m===AIP[p][1])return FAST[p]}catch(_){}return m};
@@ -3438,23 +3454,21 @@ window.thriveV19Model=function(p,m,fast){try{const o=window.thriveV19Cur||{};if(
 window.thriveV19Gen=function(m,max){const g={maxOutputTokens:max,temperature:0.5};const o=window.thriveV19Cur||{};if(!o.plain&&/^(?:models\/)?gemini-2(?:\.\d+)?-flash/i.test(String(m||''))&&!/thinking/i.test(String(m||'')))g.thinkingConfig={thinkingBudget:0};return g};
 /* fetch with a time limit and one quiet retry on a dropped connection. */
 window.thriveV19Fetch=async function(url,init){
- const o=window.thriveV19Cur||{},limit=o.fast?18000:35000;
- for(let i=0;i<2;i++){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),limit);
-  try{return await fetch(url,Object.assign({},init,{signal:ctl.signal}))}
-  catch(e){if(ctl.signal.aborted)throw Error('The AI took too long to answer. Try again.');if(i||!(e instanceof TypeError)||!navigator.onLine)throw e;await new Promise(r=>setTimeout(r,700))}
-  finally{clearTimeout(tm)}}
+ const o=window.thriveV19Cur||{},limit=o.fast?18000:40000;
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),limit);
+ try{return await fetch(url,Object.assign({},init,{signal:ctl.signal}));}
+ catch(e){if(ctl.signal.aborted)throw Error('The AI took too long to answer. Try again.');throw e;}
+ finally{clearTimeout(tm);}
 };
-const withTimeout=(p,ms)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('The AI took too long to answer. Try again.')),ms);Promise.resolve(p).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)})});
+const withTimeout=async(p,ms)=>{let timer;try{return await Promise.race([p,new Promise((_,rej)=>{timer=setTimeout(()=>rej(Error('The AI took too long to answer. Try again.')),ms)})]);}finally{clearTimeout(timer);}};
 /* Server AI (thrive-ai Edge Function): asks for a quick model on short answers, with a time limit. */
 async function invoke(messages,system,opt){
  opt=opt||{};const fast=opt.fast!=null?!!opt.fast:isShort(messages,system);
- const body={messages,system,max_tokens:opt.max||(fast?450:900),fast};
+ const body={messages:(messages||[]).slice(-6),system,max_tokens:opt.max||(fast?500:1000),fast};
  busyStart();
  try{
-  const run=()=>withTimeout(supabaseClient.functions.invoke('thrive-ai',{body}),fast?20000:40000);
-  let r;try{r=await run()}catch(e){if(!navigator.onLine||/took too long|timed out|aborted/i.test(String(e&&e.message||'')))throw e;await new Promise(x=>setTimeout(x,350));r=await run()}
-  /* The quick model was refused: ask once more with the usual model. */
-  if(fast&&(r&&(r.error||(r.data&&r.data.error)))){body.fast=false;body.max_tokens=opt.max||900;try{const r2=await run();if(r2&&!r2.error&&r2.data&&!r2.data.error)return r2}catch(_){}}
+  // One bounded server request; the edge function itself handles model availability.
+  const r=await withTimeout(supabaseClient.functions.invoke('thrive-ai',{body}),fast?25000:45000);
   return r;
  }finally{busyEnd()}
 }
@@ -3470,13 +3484,9 @@ window.thriveV19Server=async function(ms,so,opt){
 const baseAi=window.aiCall;
 if(typeof baseAi==='function'){
  aiCall=window.aiCall=async function(ms,k,so,opt){
-  opt=Object.assign({},opt||{});if(opt.fast==null)opt.fast=isShort(ms,so);if(opt.fast&&!opt.max)opt.max=450;
+  opt=Object.assign({},opt||{});if(opt.fast==null)opt.fast=isShort(ms,so);if(opt.fast&&!opt.max)opt.max=500;
   window.thriveV19Cur=opt;busyStart();
-  try{return await baseAi.call(this,ms,k,so,opt)}
-  catch(e){
-   /* A quick model or the no-thinking setting was refused: ask once more the usual way. */
-   if(!opt.plain&&!opt.test&&!(e&&(e.final||e.keyBad||e.status===429))&&((e&&(e.status===400||e.status===404))||/model|not found|thinking|unsupported/i.test(String(e&&e.message||'')))){opt=Object.assign({},opt,{plain:true,fast:false});window.thriveV19Cur=opt;return await baseAi.call(this,ms,k,so,opt)}
-   throw e}
+  try{return await baseAi.call(this,(ms||[]).slice(-8),k,so,opt)}
   finally{busyEnd();window.thriveV19Cur={}}
  };
 }
@@ -3541,232 +3551,4 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st&&st.en
 <script src="v21.js"></script>
 <script src="v23.js"></script>
 <script src="v24.js"></script>
-<script>
-
-/* Thrive v25 Calendar: real month grid, daily agenda, editable events and reminders. */
-(function () {
-  'use strict';
-  const $ = (s, r = document) => r.querySelector(s);
-  const escCal = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-  const pad = n => String(n).padStart(2, '0');
-  const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  const today = () => keyOf(new Date());
-  const dateFromKey = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : new Date(); };
-  const labelDate = s => dateFromKey(s).toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric', year:'numeric' });
-  const monthLabel = d => d.toLocaleDateString(undefined, { month:'long', year:'numeric' });
-  const makeId = () => 'cal-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
-  let selectedDate = today();
-  let shownMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12);
-  let editingId = null;
-  let reminderCheckStarted = false;
-
-  function data() {
-    try {
-      if (typeof db === 'undefined' || !db) return null;
-      if (!Array.isArray(db.calendarEvents)) db.calendarEvents = [];
-      if (!Array.isArray(db.tasks)) db.tasks = [];
-      return db;
-    } catch (_) { return null; }
-  }
-  function eventsFor(d) { const x = data(); return x ? x.calendarEvents.filter(e => e && e.date === d).sort((a,b) => String(a.time || '').localeCompare(String(b.time || ''))) : []; }
-  function tasksFor(d) { const x = data(); return x ? x.tasks.filter(t => t && t.date === d).sort((a,b) => String(a.time || '').localeCompare(String(b.time || ''))) : []; }
-  function dayCounts() {
-    const x = data(), counts = {};
-    if (!x) return counts;
-    x.calendarEvents.forEach(e => { if (e && e.date) { counts[e.date] = counts[e.date] || { events:0, tasks:0 }; counts[e.date].events++; } });
-    x.tasks.forEach(t => { if (t && t.date) { counts[t.date] = counts[t.date] || { events:0, tasks:0 }; counts[t.date].tasks++; } });
-    return counts;
-  }
-  function reminderText(value) {
-    if (value == null || value === '' || value === 'none') return 'No reminder';
-    const n = Number(value);
-    if (n === 0) return 'At event time';
-    if (n === 5) return '5 minutes before';
-    if (n === 15) return '15 minutes before';
-    if (n === 60) return '1 hour before';
-    if (n === 1440) return '1 day before';
-    return n + ' minutes before';
-  }
-  function timeText(e) {
-    if (e.allDay || !e.time) return 'All day';
-    const m = /^(\d{2}):(\d{2})$/.exec(e.time);
-    if (!m) return e.time;
-    const d = new Date(); d.setHours(+m[1], +m[2], 0, 0);
-    return d.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
-  }
-  function monthGrid() {
-    const counts = dayCounts();
-    const first = new Date(shownMonth.getFullYear(), shownMonth.getMonth(), 1, 12);
-    const mondayOffset = (first.getDay() + 6) % 7;
-    const start = new Date(first); start.setDate(first.getDate() - mondayOffset);
-    const weekdays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-    let html = '<div class="v25-cal-weekdays">' + weekdays.map(w => '<div>' + w + '</div>').join('') + '</div><div class="v25-cal-grid">';
-    for (let i = 0; i < 42; i++) {
-      const d = new Date(start); d.setDate(start.getDate() + i);
-      const k = keyOf(d), c = counts[k] || { events:0, tasks:0 };
-      const isOutside = d.getMonth() !== shownMonth.getMonth();
-      const classes = ['v25-cal-day', k === selectedDate ? 'selected' : '', k === today() ? 'today' : '', isOutside ? 'outside' : '', c.events || c.tasks ? 'has-items' : ''].filter(Boolean).join(' ');
-      html += '<button type="button" class="' + classes + '" data-cal-day="' + k + '" aria-label="' + escCal(labelDate(k)) + (c.events || c.tasks ? ', ' + c.events + ' events and ' + c.tasks + ' tasks' : '') + '"><span class="v25-cal-num">' + d.getDate() + '</span>';
-      if (c.events || c.tasks) html += '<span class="v25-cal-dots">' + (c.events ? '<i class="event-dot" title="Events"></i>' : '') + (c.tasks ? '<i class="task-dot" title="Tasks"></i>' : '') + '</span>';
-      if (c.events) html += '<span class="v25-cal-count">' + c.events + ' event' + (c.events === 1 ? '' : 's') + '</span>';
-      html += '</button>';
-    }
-    return html + '</div>';
-  }
-  function eventCard(e) {
-    return '<article class="v25-cal-item"><span class="v25-cal-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 3v4M17 3v4M3 10h18" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span><div class="v25-cal-item-body"><b>' + escCal(e.title) + '</b><small>' + escCal(timeText(e)) + ' · ' + escCal(reminderText(e.reminderMinutes)) + '</small>' + (e.notes ? '<p>' + escCal(e.notes) + '</p>' : '') + '</div><div class="v25-cal-item-actions"><button type="button" class="line" data-cal-edit="' + escCal(e.id) + '">Edit</button><button type="button" class="line" data-cal-del="' + escCal(e.id) + '" aria-label="Delete ' + escCal(e.title) + '">×</button></div></article>';
-  }
-  function taskCard(t) {
-    return '<article class="v25-cal-task ' + (t.done ? 'done' : '') + '"><span class="v25-cal-task-check">' + (t.done ? '✓' : '○') + '</span><div><b>' + escCal(t.title) + '</b><small>' + escCal(t.time || t.category || 'Planned task') + (t.done ? ' · Completed' : '') + '</small></div></article>';
-  }
-  function formHtml() {
-    const x = data(), e = x && editingId ? x.calendarEvents.find(v => v && v.id === editingId) : null;
-    const date = e ? e.date : selectedDate;
-    const time = e && !e.allDay ? (e.time || '09:00') : '09:00';
-    const reminder = e && e.reminderMinutes != null ? String(e.reminderMinutes) : 'none';
-    return '<section class="v25-cal-panel v25-cal-form-panel"><div class="v25-cal-panel-head"><div><span class="v25-cal-kicker">' + (e ? 'EDIT EVENT' : 'QUICK CREATE') + '</span><h2>' + (e ? 'Update event' : 'Add an event') + '</h2></div><span class="v25-cal-panel-symbol">＋</span></div>' +
-      '<form id="thriveCalendarForm" class="v25-cal-form"><div class="field"><label for="v25CalTitle">Event title</label><input id="v25CalTitle" name="title" maxlength="120" required placeholder="Doctor appointment, study session…" value="' + escCal(e ? e.title : '') + '"></div>' +
-      '<div class="field"><label for="v25CalDate">Date</label><input id="v25CalDate" name="date" type="date" required value="' + escCal(date) + '"></div>' +
-      '<label class="v25-cal-all-day"><input id="v25CalAllDay" name="allDay" type="checkbox" ' + (e && e.allDay ? 'checked' : '') + '> All-day event</label>' +
-      '<div class="field" id="v25CalTimeWrap" ' + (e && e.allDay ? 'hidden' : '') + '><label for="v25CalTime">Start time</label><input id="v25CalTime" name="time" type="time" value="' + time + '"></div>' +
-      '<div class="field"><label for="v25CalReminder">Reminder</label><select id="v25CalReminder" name="reminder"><option value="none" ' + (reminder === 'none' ? 'selected' : '') + '>No reminder</option><option value="0" ' + (reminder === '0' ? 'selected' : '') + '>At event time</option><option value="5" ' + (reminder === '5' ? 'selected' : '') + '>5 minutes before</option><option value="15" ' + (reminder === '15' ? 'selected' : '') + '>15 minutes before</option><option value="60" ' + (reminder === '60' ? 'selected' : '') + '>1 hour before</option><option value="1440" ' + (reminder === '1440' ? 'selected' : '') + '>1 day before</option></select></div>' +
-      '<div class="field"><label for="v25CalNotes">Notes <span class="muted small">(optional)</span></label><textarea id="v25CalNotes" name="notes" rows="3" maxlength="1000" placeholder="Location, preparation or details…">' + escCal(e ? e.notes : '') + '</textarea></div>' +
-      '<button type="submit" class="v25-cal-save">' + (e ? 'Save changes' : '＋ Save event') + '</button>' + (e ? '<button type="button" class="v25-cal-cancel" data-cal-act="cancel-edit">Cancel editing</button>' : '') +
-      '<p class="v25-cal-form-note">' + (window.ThriveNativeCalendarReminders ? 'Android reminders can arrive while Thrive is closed.' : 'Browser reminders work while Thrive is open. Events are saved with your Thrive data.') + '</p></form></section>';
-  }
-  function pageHtml() {
-    const x = data();
-    if (!x) return '<div class="head"><h1>Calendar</h1><p class="sub">Sign in to use your personal calendar.</p></div>';
-    const events = eventsFor(selectedDate), tasks = tasksFor(selectedDate);
-    return '<div id="thriveCalendar" class="v25-calendar"><header class="v25-cal-hero"><div><span class="v25-cal-kicker">YOUR TIME, IN VIEW</span><h1>Calendar</h1><p>Plan ahead, set reminders and see your commitments in one place.</p></div><div class="v25-cal-date-badge"><b>' + new Date().getDate() + '</b><span>' + new Date().toLocaleDateString(undefined, { month:'short', year:'numeric' }) + '</span></div></header>' +
-      '<div class="v25-cal-layout"><section class="v25-cal-panel v25-cal-month-panel"><div class="v25-cal-month-tools"><div><span class="v25-cal-kicker">MONTH VIEW</span><h2>' + escCal(monthLabel(shownMonth)) + '</h2></div><div class="v25-cal-controls"><button type="button" data-cal-act="prev" aria-label="Previous month">‹</button><button type="button" data-cal-act="today">Today</button><button type="button" data-cal-act="next" aria-label="Next month">›</button></div></div>' + monthGrid() + '<div class="v25-cal-legend"><span><i class="event-dot"></i> Events</span><span><i class="task-dot"></i> Planned tasks</span><span class="v25-cal-today-key"></span> Today</div></section>' +
-      '<section class="v25-cal-panel v25-cal-agenda"><div class="v25-cal-panel-head"><div><span class="v25-cal-kicker">DAY AGENDA</span><h2>' + escCal(labelDate(selectedDate)) + '</h2></div><button type="button" class="v25-cal-new" data-cal-act="new">＋ New</button></div>' +
-      '<div class="v25-cal-agenda-summary"><div><b>' + events.length + '</b><span>Events</span></div><div><b>' + tasks.length + '</b><span>Tasks</span></div><div><b>' + tasks.filter(t => t.done).length + '</b><span>Done</span></div></div>' +
-      '<div class="v25-cal-items">' + (events.length ? events.map(eventCard).join('') : '<div class="v25-cal-empty"><span>✦</span><b>No events for this day</b><small>Add a reminder or appointment to get started.</small></div>') +
-      (tasks.length ? '<h3 class="v25-cal-task-title">Tasks from your planner</h3>' + tasks.map(taskCard).join('') : '') + '</div></section>' + formHtml() + '</div></div>';
-  }
-  function renderCalendar() {
-    const main = $('#main');
-    if (!main) return;
-    main.innerHTML = pageHtml();
-    document.querySelectorAll('#nav button[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === 'calendar'));
-    const allDay = $('#v25CalAllDay'), timeWrap = $('#v25CalTimeWrap');
-    if (allDay && timeWrap) timeWrap.hidden = allDay.checked;
-    syncReminders();
-    checkBrowserReminders();
-  }
-  function saveData() {
-    try { if (typeof persist === 'function') persist(); } catch (e) { console.error('Calendar save', e); }
-  }
-  let lastReminderFingerprint = '';
-  async function syncReminders() {
-    const x = data(); if (!x || !window.ThriveNativeCalendarReminders) return;
-    const relevant = (x.calendarEvents || []).filter(Boolean).map(e => ({
-      id: e.id, date: e.date, time: e.time, allDay: !!e.allDay,
-      title: e.title, reminderMinutes: e.reminderMinutes
-    })).sort((a, b) => String(a.id).localeCompare(String(b.id)));
-    const fingerprint = JSON.stringify(relevant);
-    if (fingerprint === lastReminderFingerprint) return;
-    try {
-      const scheduled = await window.ThriveNativeCalendarReminders.sync(x.calendarEvents);
-      if (scheduled !== null && scheduled !== false) lastReminderFingerprint = fingerprint;
-    } catch (e) { console.warn('Calendar reminder scheduling', e); }
-  }
-  function eventReminderAt(e) {
-    if (!e || e.reminderMinutes == null || e.reminderMinutes === '' || e.reminderMinutes === 'none') return null;
-    const time = e.allDay ? '09:00' : (e.time || '09:00');
-    if (!/^\d{2}:\d{2}$/.test(time)) return null;
-    const at = new Date(String(e.date) + 'T' + time + ':00');
-    if (!Number.isFinite(at.getTime())) return null;
-    at.setMinutes(at.getMinutes() - Math.max(0, Number(e.reminderMinutes) || 0));
-    return at;
-  }
-  function checkBrowserReminders() {
-    if (window.ThriveNativeCalendarReminders || !('Notification' in window) || Notification.permission !== 'granted') return;
-    const x = data(); if (!x) return;
-    let fired = {}; try { fired = JSON.parse(localStorage.getItem('thrive_calendar_fired') || '{}'); } catch (_) {}
-    const now = Date.now();
-    x.calendarEvents.forEach(e => {
-      const at = eventReminderAt(e); if (!at || at.getTime() > now || now - at.getTime() > 3 * 60 * 1000 || fired[e.id]) return;
-      try { new Notification('Thrive Calendar · ' + String(e.title || 'Upcoming event'), { body: 'Your event is starting or coming up now.' }); fired[e.id] = now; } catch (_) {}
-    });
-    try { localStorage.setItem('thrive_calendar_fired', JSON.stringify(fired)); } catch (_) {}
-  }
-  function maybeAskBrowserPermission() {
-    if (window.ThriveNativeCalendarReminders || !('Notification' in window) || Notification.permission !== 'default') return;
-    try { Notification.requestPermission().then(() => checkBrowserReminders()).catch(() => {}); } catch (_) {}
-  }
-  function refresh() { renderCalendar(); }
-
-  document.addEventListener('click', e => {
-    const t = e.target && e.target.closest ? e.target.closest('[data-cal-act],[data-cal-day],[data-cal-edit],[data-cal-del]') : null;
-    if (!t || !t.closest('#thriveCalendar')) return;
-    if (t.dataset.calDay) { selectedDate = t.dataset.calDay; shownMonth = new Date(dateFromKey(selectedDate).getFullYear(), dateFromKey(selectedDate).getMonth(), 1, 12); editingId = null; refresh(); return; }
-    if (t.dataset.calEdit) { const x = data(); const item = x && x.calendarEvents.find(v => v && v.id === t.dataset.calEdit); if (!item) return; editingId = item.id; selectedDate = item.date; shownMonth = new Date(dateFromKey(selectedDate).getFullYear(), dateFromKey(selectedDate).getMonth(), 1, 12); refresh(); $('#v25CalTitle')?.focus(); return; }
-    if (t.dataset.calDel) { const x = data(); if (!x) return; const item = x.calendarEvents.find(v => v && v.id === t.dataset.calDel); if (!item) return; if (typeof confirm === 'function' && !confirm('Delete “' + item.title + '” from your calendar?')) return; x.calendarEvents = x.calendarEvents.filter(v => v && v.id !== item.id); editingId = null; saveData(); syncReminders(); refresh(); try { if (typeof msg === 'function') msg('Calendar event deleted.'); } catch (_) {} return; }
-    const act = t.dataset.calAct;
-    if (act === 'prev') { shownMonth = new Date(shownMonth.getFullYear(), shownMonth.getMonth() - 1, 1, 12); refresh(); }
-    else if (act === 'next') { shownMonth = new Date(shownMonth.getFullYear(), shownMonth.getMonth() + 1, 1, 12); refresh(); }
-    else if (act === 'today') { selectedDate = today(); shownMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12); editingId = null; refresh(); }
-    else if (act === 'new') { editingId = null; refresh(); setTimeout(() => $('#v25CalTitle')?.focus(), 0); }
-    else if (act === 'cancel-edit') { editingId = null; refresh(); }
-  });
-  document.addEventListener('change', e => {
-    if (e.target && e.target.id === 'v25CalAllDay') { const wrap = $('#v25CalTimeWrap'); if (wrap) wrap.hidden = e.target.checked; }
-  });
-  document.addEventListener('submit', async e => {
-    const form = e.target;
-    if (!form || form.id !== 'thriveCalendarForm') return;
-    e.preventDefault();
-    const x = data(); if (!x) return;
-    const fd = new FormData(form), title = String(fd.get('title') || '').trim(), date = String(fd.get('date') || ''), allDay = fd.get('allDay') === 'on';
-    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { try { if (typeof msg === 'function') msg('Add an event title and a valid date.'); } catch (_) {} return; }
-    const time = allDay ? '' : String(fd.get('time') || '09:00');
-    const reminderRaw = String(fd.get('reminder') || 'none');
-    const existing = editingId ? x.calendarEvents.find(v => v && v.id === editingId) : null;
-    const item = { id: existing ? existing.id : makeId(), title: title.slice(0,120), date, time, allDay, notes: String(fd.get('notes') || '').trim().slice(0,1000), reminderMinutes: reminderRaw === 'none' ? null : Math.max(0, Number(reminderRaw) || 0), updatedAt: Date.now(), createdAt: existing ? (existing.createdAt || Date.now()) : Date.now() };
-    if (existing) x.calendarEvents = x.calendarEvents.map(v => v && v.id === existing.id ? item : v);
-    else x.calendarEvents.push(item);
-    selectedDate = date; const d = dateFromKey(date); shownMonth = new Date(d.getFullYear(), d.getMonth(), 1, 12); editingId = null;
-    saveData();
-    if (item.reminderMinutes != null) maybeAskBrowserPermission();
-    let notificationsAllowed = true;
-    if (window.ThriveNativeCalendarReminders && item.reminderMinutes != null) {
-      try { notificationsAllowed = await window.ThriveNativeCalendarReminders.permission(); } catch (_) { notificationsAllowed = false; }
-    }
-    await syncReminders();
-    refresh();
-    try {
-      if (typeof msg === 'function') msg(!notificationsAllowed && window.ThriveNativeCalendarReminders
-        ? 'Event saved. Allow Thrive notifications in Android settings to receive reminders.'
-        : (existing ? 'Calendar event updated.' : 'Calendar event saved.'));
-    } catch (_) {}
-  });
-  if (!reminderCheckStarted) {
-    reminderCheckStarted = true;
-    setInterval(checkBrowserReminders, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkBrowserReminders(); syncReminders(); } });
-  }
-
-  // Sidebar entry uses the existing navigation event delegation and leaves the source layout intact.
-  const nav = $('#nav');
-  if (nav && !nav.querySelector('[data-page="calendar"]')) {
-    const button = document.createElement('button');
-    button.type = 'button'; button.dataset.page = 'calendar'; button.textContent = '▦ Calendar';
-    const settings = nav.querySelector('[data-page="settings"]');
-    if (settings) nav.insertBefore(button, settings); else nav.appendChild(button);
-  }
-  const previousRender = window.render;
-  if (typeof previousRender === 'function') {
-    window.render = function (p) {
-      if (p === 'calendar') { try { page = 'calendar'; } catch (_) {} renderCalendar(); return; }
-      return previousRender.apply(this, arguments);
-    };
-  }
-  window.thriveCalendarRefresh = renderCalendar;
-})();
-
-
-</script>
-
 </body></html>
